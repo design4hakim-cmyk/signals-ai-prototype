@@ -33,6 +33,7 @@ Canvas artifact **"Signals AI · All flows"**: https://claude.ai/artifact/6vqCnc
 - **One filled-blue button on screen at a time.** Secondary = outlined blue. Navigation = segmented control (never filled blue).
 - BUY = green, SELL = red. Used only on numbers, markers and position chips.
 - Plain language in UI copy. Same components everywhere.
+- **Bars match the Copilot panel** (decided 8 Dec): top nav, context bar and bottom bar use one scale from `components/ui/barControl.ts` (28px controls, 6px corners, 12.5 text, 16px secondary-grey icons). Never write a size in a bar. This replaces the sizes on the `TopNav-Components` and `K12` sheets.
 - Indian markets: NSE hours Mon–Fri 09:15–15:30 IST; ₹ with Indian grouping (`toLocaleString('en-IN')`). BTCUSD trades 24/7.
 
 ## Tokens and styling

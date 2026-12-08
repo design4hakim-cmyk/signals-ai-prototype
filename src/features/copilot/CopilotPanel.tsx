@@ -32,6 +32,8 @@ export function CopilotPanel() {
   const ready = mode === 'backtest' && active?.status === 'current' && active.results && !active.results.noTrades ? active : null;
   const thread = useRef<HTMLDivElement>(null);
   const hasThread = messages.length > 0;
+  // with My Strategies pinned (290px), the builder keeps at least 540px
+  const pinned = useLibrary((l) => l.mode === 'pinned');
   const codeDraft = usePine((p) => p.code !== p.ran);
   const [codeWidth, setCodeWidth] = useState(() => {
     try { return Math.min(640, Math.max(440, Number(localStorage.getItem('signals.codeWidth')) || 440)); } catch { return 440; }
@@ -116,7 +118,7 @@ export function CopilotPanel() {
   const placeholder = view === 'pine' ? 'Ask about the code, or describe a change…' : building ? 'Copilot is building… you can still type' : 'Describe your strategy or a condition…';
 
   return (
-    <aside aria-label="Signals Copilot" className="relative flex w-copilot shrink-0 flex-col" style={view === 'pine' ? { width: codeWidth } : undefined}>
+    <aside aria-label="Signals Copilot" className="relative flex w-copilot shrink-0 flex-col" style={view === 'pine' ? { width: codeWidth, maxWidth: pinned ? 'max(440px, calc(100vw - 830px))' : undefined } : undefined}>
       {view === 'pine' && (
         // drag the edge: 440–640px while in code (back to 440 for Chat), remembered for you
         <div

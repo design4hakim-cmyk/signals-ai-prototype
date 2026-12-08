@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { bar } from '@/components/ui/barControl';
 import { ChevronDownIcon } from '@/components/ui/icons';
 import { MenuSurface, Popover } from '@/components/ui/Popover';
 import { shortLabel } from '@/lib/describeChartData';
@@ -21,9 +22,9 @@ export function ContextBar() {
   const toggle = (m: Menu) => setOpen((cur) => (cur === m ? null : m));
 
   return (
-    <div className="relative z-10 flex h-contextbar shrink-0 items-center gap-2.5 border-b border-border-subtle px-5">
+    <div className="relative z-10 flex h-contextbar shrink-0 items-center gap-2.5 border-b border-border-divider px-4">
       <div
-        className={`flex items-center rounded-segment border bg-surface ${
+        className={`${bar.group} ${
           open ? 'border-border-strong' : 'border-border-control'
         }`}
       >
@@ -60,7 +61,7 @@ export function ContextBar() {
           open={open === 'timeframe'}
           onClose={close}
           trigger={
-            <Trigger label="Timeframe" value={timeframe} active={open === 'timeframe'} onClick={() => toggle('timeframe')} />
+            <Trigger label="Timeframe" value={timeframe} active={open === 'timeframe'} onClick={() => toggle('timeframe')} last />
           }
         >
           <MenuSurface width={230} label="Timeframe">
@@ -101,12 +102,14 @@ function Trigger({
   active,
   onClick,
   first,
+  last,
 }: {
   label: string;
   value: ReactNode;
   active: boolean;
   onClick: () => void;
   first?: boolean;
+  last?: boolean;
 }) {
   return (
     <button
@@ -115,12 +118,12 @@ function Trigger({
       aria-expanded={active}
       aria-label={`${label}: ${value}`}
       onClick={onClick}
-      className={`flex h-[34px] items-center gap-[7px] px-3 text-body ${first ? 'rounded-l-segment' : 'border-l border-border-control'} ${
+      className={`${bar.cell} ${first ? bar.cellFirst : 'border-l border-border-control'} ${last ? bar.cellLast : ''} ${
         active ? 'bg-brand-tint' : 'hover:bg-surface-hover'
       }`}
     >
-      <span className="text-label text-text-subtle">{label}</span>
-      <span className="font-semibold whitespace-nowrap text-text-primary">{value}</span>
+      <span className={bar.label}>{label}</span>
+      <span className={bar.value}>{value}</span>
       <span className={`text-text-subtle transition-transform ${active ? 'rotate-180' : ''}`}>
         <ChevronDownIcon size={11} />
       </span>

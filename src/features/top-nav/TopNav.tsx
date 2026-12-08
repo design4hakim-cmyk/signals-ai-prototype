@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { bar } from '@/components/ui/barControl';
 import { ChevronDownIcon, FolderIcon } from '@/components/ui/icons';
 import { Popover } from '@/components/ui/Popover';
 import { resultsCurrent, useBacktest } from '@/store/backtest';
@@ -46,9 +47,9 @@ export function TopNav() {
   const { setMode } = useLibrary.getState();
 
   return (
-    <header className="grid h-topbar shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] items-center gap-4 border-b border-border-divider pr-5 pl-4">
+    <header className="grid h-topbar shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] items-center gap-4 border-b border-border-divider pr-4 pl-2.5">
       {/* LEFT · the strategy */}
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
           aria-label="My Strategies"
@@ -57,7 +58,7 @@ export function TopNav() {
           // hover peeks, click pins (or closes a pinned panel)
           onMouseEnter={() => panel === 'closed' && setMode('peek')}
           onClick={() => setMode(panel === 'pinned' ? 'closed' : 'pinned')}
-          className={`flex size-8 shrink-0 items-center justify-center rounded-segment-item text-text-primary hover:bg-surface-selected focus-visible:shadow-focus-ring ${panel === 'pinned' ? 'bg-surface-selected' : ''}`}
+          className={`${bar.icon} hover:bg-surface-selected ${panel === 'pinned' ? 'bg-surface-selected' : ''}`}
         >
           <FolderIcon />
         </button>
@@ -69,9 +70,9 @@ export function TopNav() {
         )}
 
         {/* Save / Update slot: its presence IS the save status */}
-        {st.saveStatus === 'saving' && <span className="shrink-0 text-body text-text-muted">Saving…</span>}
+        {st.saveStatus === 'saving' && <span className="shrink-0 text-chip text-text-tertiary">Saving…</span>}
         {st.saveStatus === 'error' && (
-          <span className="flex shrink-0 items-center gap-2 text-body text-sell-text">
+          <span className="flex shrink-0 items-center gap-2 text-chip text-sell-text">
             Couldn't save · edits kept
             <button type="button" onClick={() => st.save()} className="font-medium text-brand hover:underline">
               Retry
@@ -82,7 +83,7 @@ export function TopNav() {
           <button
             type="button"
             onClick={onUpdate}
-            className="h-[30px] shrink-0 rounded-segment-item border border-brand bg-surface px-3 text-body font-medium text-brand hover:bg-brand-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className={`${bar.button} ${bar.outlined}`}
           >
             {st.saved ? 'Update' : 'Save'}
           </button>
@@ -95,7 +96,7 @@ export function TopNav() {
       <ModeSwitch dot={st.entry === 'complete' && !current} locked={st.entry !== 'complete'} />
 
       {/* RIGHT · trades and the next step */}
-      <div className="flex items-center justify-end gap-2.5">
+      <div className="flex items-center justify-end gap-2">
         <PeriodMenu locked={running} />
         <RunningTrades />
         <button
@@ -103,10 +104,10 @@ export function TopNav() {
           onClick={onTrade}
           disabled={st.entry !== 'complete'}
           title={st.entry !== 'complete' ? 'No complete entry yet' : current ? undefined : 'Backtest results are outdated'}
-          className={`h-[34px] shrink-0 rounded-control border px-4 text-[13.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:border-border-control disabled:bg-surface disabled:text-text-disabled ${
+          className={`${bar.button} transition-colors disabled:cursor-not-allowed disabled:border-border-control disabled:bg-surface disabled:text-text-disabled ${
             current
               ? 'border-brand bg-brand text-text-on-brand hover:bg-brand-hover'
-              : 'border-brand bg-surface text-brand hover:bg-brand-tint'
+              : bar.outlined
           }`}
         >
           Trade
@@ -118,12 +119,12 @@ export function TopNav() {
   );
 }
 
-/** Build / Backtest. Larger segmented control, centred, never moves. Blue dot = Backtest has something to run. */
+/** Build / Backtest. Segmented control, centred, never moves. Blue dot = Backtest has something to run. */
 function ModeSwitch({ dot, locked }: { dot: boolean; locked: boolean }) {
   const mode = useStrategy((s) => s.mode);
   const setMode = useStrategy((s) => s.setMode);
   return (
-    <div role="tablist" aria-label="Mode" className="flex rounded-[10px] bg-surface-selected p-[3px]">
+    <div role="tablist" aria-label="Mode" className={bar.track}>
       {(['build', 'backtest'] as const).map((m) => {
         const on = mode === m;
         const disabled = m === 'backtest' && locked;
@@ -136,11 +137,11 @@ function ModeSwitch({ dot, locked }: { dot: boolean; locked: boolean }) {
             disabled={disabled}
             title={disabled ? 'No complete entry yet' : undefined}
             onClick={() => setMode(m)}
-            className={`flex h-8 w-28 items-center justify-center gap-[7px] rounded-control text-body-lg font-medium disabled:cursor-not-allowed disabled:text-text-disabled ${
+            className={`${bar.tab} w-22 justify-center disabled:cursor-not-allowed disabled:text-text-disabled ${
               on ? 'bg-surface text-text-primary shadow-segment' : 'text-text-secondary enabled:hover:text-text-primary'
             }`}
           >
-            {m === 'backtest' && dot && !on && <span className="size-[7px] rounded-full bg-brand" />}
+            {m === 'backtest' && dot && !on && <span className="size-1.5 rounded-full bg-brand" />}
             {m === 'build' ? 'Build' : 'Backtest'}
           </button>
         );
@@ -174,12 +175,12 @@ function PeriodMenu({ locked }: { locked: boolean }) {
           title={locked ? 'Locked while the backtest runs' : undefined}
           aria-haspopup="listbox"
           onClick={() => setOpen((o) => !o)}
-          className={`flex h-8 items-center gap-1 rounded-segment-item px-2 text-[12.5px] text-text-tertiary disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex h-control-xs items-center gap-1 rounded-chip px-2 text-chip text-text-tertiary outline-none focus-visible:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-50 ${
             open ? 'bg-surface-selected' : 'enabled:hover:bg-surface-selected'
           }`}
         >
           <span className="@max-[980px]:hidden max-[1380px]:hidden">Period</span>
-          <b className="font-semibold text-text-primary">{period}</b>
+          <b className={bar.value}>{period}</b>
           <ChevronDownIcon size={12} />
         </button>
       }

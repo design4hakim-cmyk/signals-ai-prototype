@@ -1,3 +1,4 @@
+import { bar } from '@/components/ui/barControl';
 import { CollapseIcon, ExpandIcon } from '@/components/ui/icons';
 import { longLabel } from '@/lib/describeChartData';
 import { PriceChart } from '@/features/chart/PriceChart';
@@ -51,12 +52,12 @@ export function BottomPanel() {
         </div>
       )}
 
-      <div role="toolbar" aria-label="Chart and signals" className="flex h-bottombar shrink-0 items-center gap-3 px-3.5">
+      <div role="toolbar" aria-label="Chart and signals" className="flex h-bottombar shrink-0 items-center gap-2 px-4">
         <Tabs />
         <UpdateChart />
         <span className="flex-1" />
         {signals && signals.skipped > 0 && !paused && (
-          <span className="flex items-center gap-1.5 text-label text-text-subtle" title="Entries held back by your limits">
+          <span className="flex items-center gap-1.5 text-chip text-text-tertiary" title="Entries held back by your limits">
             <svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true">
               <path d="M5 1.2L9.1 8.4H.9z" fill="none" stroke="var(--color-buy-text)" strokeWidth="1.2" />
             </svg>
@@ -68,9 +69,9 @@ export function BottomPanel() {
           type="button"
           aria-label={panelOpen ? 'Collapse chart' : 'Expand chart'}
           onClick={togglePanel}
-          className="flex size-[30px] items-center justify-center rounded-segment-item border border-border-control bg-surface text-text-secondary hover:bg-surface-hover"
+          className={`${bar.icon} border border-border-control bg-surface hover:bg-surface-hover`}
         >
-          {panelOpen ? <CollapseIcon size={15} /> : <ExpandIcon size={15} />}
+          {panelOpen ? <CollapseIcon size={14} /> : <ExpandIcon size={14} />}
         </button>
       </div>
     </section>
@@ -84,7 +85,7 @@ function Tabs() {
   const paused = pendingChanges > 0;
   const updating = chartStatus === 'updating';
   const tabCls = (on: boolean) =>
-    `flex h-8 items-center gap-2 whitespace-nowrap rounded-segment-item px-3 text-body font-medium text-text-primary ${
+    `${bar.tab} px-[9px] text-text-primary ${
       on ? 'bg-surface shadow-segment' : 'hover:bg-surface/60'
     }`;
   const delta = (now: number, before?: number) =>
@@ -96,33 +97,33 @@ function Tabs() {
     ) : null;
 
   return (
-    <div role="tablist" className="flex rounded-segment bg-surface-selected p-[3px]">
-      <button type="button" role="tab" aria-selected={panelOpen && bottomTab === 'chart'} onClick={() => setBottomTab('chart')} className={tabCls(panelOpen && bottomTab === 'chart')}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <div role="tablist" className={bar.track}>
+      <button type="button" role="tab" aria-selected={panelOpen && bottomTab === 'chart'} aria-label="Chart" onClick={() => setBottomTab('chart')} className={tabCls(panelOpen && bottomTab === 'chart')}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true" className="text-text-secondary">
           <path d="M3 17l5-6 4 3 6-8 3 3" />
         </svg>
-        Chart
+        <span className="@max-[620px]:hidden">Chart</span>
       </button>
       <button type="button" role="tab" aria-selected={panelOpen && bottomTab === 'signals'} aria-label="Signal log" onClick={() => setBottomTab('signals')} className={tabCls(panelOpen && bottomTab === 'signals')}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true" className="text-text-secondary">
           <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
         </svg>
         {!hasStrategy ? (
-          <span className="font-normal text-text-subtle">Signals · no conditions yet</span>
+          <span className="font-normal text-text-tertiary">Signals · no conditions yet</span>
         ) : noSignals ? (
           <span className="font-normal text-text-tertiary">No entries in {applied.period} · try loosening a condition</span>
         ) : (
-          <span className={`flex items-center gap-1.5 ${paused ? 'opacity-40 grayscale' : ''}`}>
-            <svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true"><path d="M5 0L10 9H0z" fill="var(--color-buy-text)" /></svg>
-            <b className="font-semibold text-buy-text">{updating ? '—' : signals?.entries}</b>
-            <span className="text-buy-text">Entry</span>
+          <span className={`flex items-center gap-1.5 ${paused ? 'text-text-tertiary' : ''}`}>
+            <svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true"><path d="M5 0L10 9H0z" fill="currentColor" className={paused ? 'text-text-subtle' : 'text-buy-text'} /></svg>
+            <b className={`font-medium ${paused ? '' : 'text-buy-text'}`}>{updating ? '—' : signals?.entries}</b>
+            <span className={`@max-[820px]:hidden ${paused ? '' : 'text-buy-text'}`}>Entry</span>
             {delta(signals?.entries ?? 0, previousCounts?.entries)}
             <span className="text-border-radio">·</span>
-            <svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true"><path d="M0 0h10L5 9z" fill="var(--color-sell-text)" /></svg>
-            <b className="font-semibold text-sell-text">{updating ? '—' : signals?.exits}</b>
-            <span className="text-sell-text">Exit</span>
+            <svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true"><path d="M0 0h10L5 9z" fill="currentColor" className={paused ? 'text-text-subtle' : 'text-sell-text'} /></svg>
+            <b className={`font-medium ${paused ? '' : 'text-sell-text'}`}>{updating ? '—' : signals?.exits}</b>
+            <span className={`@max-[820px]:hidden ${paused ? '' : 'text-sell-text'}`}>Exit</span>
             {delta(signals?.exits ?? 0, previousCounts?.exits)}
-            <span className="font-normal text-text-subtle">in {applied.period}</span>
+            <span className="font-normal text-text-tertiary @max-[820px]:hidden">in {applied.period}</span>
           </span>
         )}
       </button>
@@ -139,16 +140,16 @@ function UpdateChart() {
 
   if (chartStatus === 'updating')
     return (
-      <span className="flex h-8 items-center gap-2 rounded-control border border-brand bg-surface px-3 text-body font-medium text-brand">
+      <span className={`${bar.button} border-brand bg-surface text-brand`}>
         <span className="size-3 animate-spin rounded-full border-2 border-brand border-t-transparent" />
         Updating chart…
       </span>
     );
   if (chartStatus === 'error')
     return (
-      <span className="flex items-center gap-2 text-body text-sell-text">
+      <span className="flex items-center gap-2 text-chip text-sell-text">
         Couldn't update the chart
-        <button type="button" onClick={() => updateChart(counts)} className="h-8 rounded-control border border-brand bg-surface px-3 font-medium text-brand hover:bg-brand-tint">
+        <button type="button" onClick={() => updateChart(counts)} className={`${bar.button} ${bar.outlined}`}>
           Retry
         </button>
       </span>
@@ -157,10 +158,10 @@ function UpdateChart() {
   if (unfinished)
     return (
       <span className="flex items-center gap-2.5">
-        <button type="button" disabled className="h-[34px] cursor-not-allowed rounded-control bg-surface-disabled px-3.5 text-body font-medium text-text-disabled">
+        <button type="button" disabled className={`${bar.button} cursor-not-allowed border-transparent bg-surface-disabled text-text-disabled`}>
           Update chart
         </button>
-        <span className="text-label text-text-tertiary">
+        <span className={bar.label}>
           Finish {unfinished.side === 'exit' ? 'exit ' : ''}condition {unfinished.number} first
         </span>
       </span>
@@ -170,11 +171,11 @@ function UpdateChart() {
     <button
       type="button"
       onClick={() => updateChart(counts)}
-      className="flex h-8 items-center gap-2 rounded-control border border-brand bg-surface px-3 text-body font-medium text-brand hover:bg-brand-tint"
+      className={`${bar.button} ${bar.outlined}`}
     >
       Update chart
       <span className="rounded-[4px] bg-brand-tint px-1.5 text-[11px] font-semibold">
-        {pendingChanges} change{pendingChanges > 1 ? 's' : ''}
+        {pendingChanges}<span className="@max-[820px]:hidden"> change{pendingChanges > 1 ? 's' : ''}</span>
       </span>
     </button>
   );

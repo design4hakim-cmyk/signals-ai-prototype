@@ -176,7 +176,7 @@
   --text-body--line-height: 19px;
   --text-body-lg: 14px; /* panel titles */
   --text-body-lg--line-height: 20px;
-  --text-title: 15px; /* strategy name, Entry / Exit */
+  --text-title: 15px; /* Entry / Exit, My Strategies */
   --text-title--line-height: 20px;
   --text-display: 22px; /* Copilot greeting */
   --text-display--line-height: 28px;
@@ -205,9 +205,9 @@
 
   /* ── Layout sizes (fixed parts of the workspace) */
   --spacing-topbar: 56px;
-  --spacing-contextbar: 54px;
+  --spacing-contextbar: 44px; /* same as the Pine Script toolbar, so the divider runs straight across */
   --spacing-bottompanel: 340px; /* chart panel height (above the bar) */
-  --spacing-bottombar: 52px;
+  --spacing-bottombar: 44px;
   --spacing-copilot: 440px;
   --spacing-control: 36px; /* default button height */
   --spacing-control-sm: 32px; /* dropdowns */

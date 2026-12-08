@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { bar } from '@/components/ui/barControl';
 import { Popover } from '@/components/ui/Popover';
 import { RemembersItemMark, RemembersPanel } from '@/features/copilot/Remembers';
 import { useLibrary } from '@/store/library';
@@ -34,7 +35,7 @@ export function MoreMenu({ trading }: { trading: boolean }) {
           aria-label="More strategy actions"
           aria-haspopup="menu"
           onClick={() => setOpen((o) => !o)}
-          className={`flex size-[30px] shrink-0 items-center justify-center rounded-segment-item text-text-secondary ${
+          className={`${bar.icon} ${
             open ? 'bg-surface-selected' : 'hover:bg-surface-selected'
           }`}
         >

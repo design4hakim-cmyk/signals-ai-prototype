@@ -55,8 +55,8 @@ export function StrategiesPanel({ variant }: { variant: 'pinned' | 'peek' }) {
       className={`flex h-full w-[290px] shrink-0 flex-col bg-surface ${variant === 'pinned' ? 'border-r border-border-divider' : 'shadow-peek'}`}
     >
       <div className="flex h-topbar shrink-0 items-center gap-2.5 border-b border-border-divider px-4">
-        <FolderIcon />
-        <h2 className="m-0 grow text-title font-semibold">My Strategies</h2>
+        <span className="text-text-secondary"><FolderIcon /></span>
+        <h2 className="m-0 grow text-body-lg font-semibold">My Strategies</h2>
         {variant === 'peek' ? (
           <IconButton kind="pin" label="Pin panel" onClick={() => setMode('pinned')} />
         ) : (

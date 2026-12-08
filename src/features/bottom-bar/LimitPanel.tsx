@@ -1,3 +1,4 @@
+import { bar } from '@/components/ui/barControl';
 import { useState } from 'react';
 import { ChevronDownIcon } from '@/components/ui/icons';
 import { Popover } from '@/components/ui/Popover';
@@ -12,14 +13,16 @@ import { useAppliedChart } from './useSignals';
 
 type Key = keyof Limits;
 
-const COPY: Record<Key, { label: string; title: string; body: string }> = {
+const COPY: Record<Key, { label: string; short: string; title: string; body: string }> = {
   openAtOnce: {
     label: 'Open at once',
+    short: 'Open',
     title: 'Trades open at the same time',
     body: 'A new entry waits until an open trade exits. Applies right away; no chart update needed.',
   },
   perDay: {
     label: 'Per day',
+    short: 'Day',
     title: 'Max entries in a day',
     body: 'After this many entries, new ones wait for the next session. Applies right away.',
   },
@@ -30,8 +33,8 @@ export function LimitsGroup() {
   const [open, setOpen] = useState<Key | null>(null);
   return (
     <div className="flex items-center gap-2">
-      <span className="text-label text-text-subtle">Limits</span>
-      <div className="flex rounded-segment border border-border-control bg-surface">
+      <span className={`${bar.label} @max-[820px]:hidden`}>Limits</span>
+      <div className={`${bar.group} border-border-control`}>
         {(['openAtOnce', 'perDay'] as Key[]).map((k, i) => (
           <Popover
             key={k}
@@ -42,19 +45,21 @@ export function LimitsGroup() {
               <button
                 type="button"
                 aria-haspopup="dialog"
+                aria-label={`${COPY[k].label}: ${limits[k] ?? 'no limit'}`}
                 onClick={() => setOpen(open === k ? null : k)}
-                className={`flex h-8 items-center gap-[7px] px-[11px] text-body whitespace-nowrap ${i ? 'border-l border-border-control' : 'rounded-l-segment'} ${
+                className={`${bar.cell} ${i ? `border-l border-border-control ${bar.cellLast}` : bar.cellFirst} ${
                   open === k ? 'bg-brand-tint' : 'hover:bg-surface-hover'
-                } ${i ? 'rounded-r-segment' : ''}`}
+                }`}
               >
-                <span className="text-label text-text-subtle">{COPY[k].label}</span>
-                <span className="font-semibold">{limits[k] ?? '∞'}</span>
+                <span className={`${bar.label} @max-[820px]:hidden`}>{COPY[k].label}</span>
+                <span className={`${bar.label} hidden @max-[820px]:inline`}>{COPY[k].short}</span>
+                <span className={bar.value}>{limits[k] ?? '∞'}</span>
                 <span className="text-text-subtle"><ChevronDownIcon size={11} /></span>
               </button>
             }
           >
             {/* opens upward: the bar sits at the bottom of the screen */}
-            <div className="absolute right-0 bottom-12">
+            <div className="absolute right-0 bottom-[38px]">
               <LimitPanel k={k} onDone={() => setOpen(null)} />
             </div>
           </Popover>

@@ -79,7 +79,7 @@ export function Popover({ open, onClose, trigger, children, offsetX = 0, align =
             document.body,
           )
         ) : (
-          <div className="absolute top-10 z-30" style={align === 'right' ? { right: 0 } : { left: offsetX }}>
+          <div className="absolute top-full z-30 mt-1.5" style={align === 'right' ? { right: 0 } : { left: offsetX }}>
             {children}
           </div>
         ))}

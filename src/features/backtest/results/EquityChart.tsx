@@ -144,6 +144,7 @@ export function EquityChart({ equity, stats, splitDate }: { equity: EquityPoint[
     const place = () => {
       const ts = chart.timeScale();
       const panes = chart.panes();
+      if (panes.length < 2) return; // the chart was removed before this frame ran
       const top0 = panes[0].getHTMLElement()?.getBoundingClientRect();
       const top1 = panes[1].getHTMLElement()?.getBoundingClientRect();
       const origin = el.getBoundingClientRect();
