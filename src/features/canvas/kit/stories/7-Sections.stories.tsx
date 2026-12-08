@@ -24,7 +24,7 @@ export const Empty: StoryObj = {
   ),
 };
 
-/** No border, no hover or selected ring: only ⋮⋮ shows, blue when selected. Keyboard focus still rings. */
+/** No border, no hover or selected ring: the title turns blue when selected. Keyboard focus still rings. */
 export const States: StoryObj = {
   render: () => (
     <Board title="Section states">

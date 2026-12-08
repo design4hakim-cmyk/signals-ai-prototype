@@ -23,7 +23,7 @@ export type Joinable = 'none' | 'canJoin' | 'cantJoin';
 const OWN: Record<BlockLook, string> = {
   normal: 'bg-surface border-border-control',
   error: 'bg-error-bg border-error',
-  copilot: 'bg-copilot-bg border-copilot-border',
+  copilot: 'bg-surface border-copilot-border',
   disabled: 'bg-disabled-bg border-disabled-border',
   dragSource: 'bg-disabled-bg border-dashed border-border-dashed opacity-50',
   // design/copilot · Canvas states

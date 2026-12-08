@@ -14,7 +14,7 @@ import type { Joinable } from './ConditionBlock';
                  Hover/selected: ☐ + node top-left, ⋯ + ⋮⋮ top-right.
                  Logic menu open: only the node is selected; the box stays neutral.
     SectionShell — Entry / Exit. No border and no hover or selected ring (decided 8 Dec):
-                 ⋮⋮ shows on hover and turns blue when selected. Keyboard focus still rings.
+                 drag it by its title, which turns blue when selected. Keyboard focus still rings.
 */
 
 /* ── Rows ──────────────────────────────────────────────────────── */
@@ -160,24 +160,10 @@ export function SectionShell({ side, word = 'All of', children, selected = false
       {...props}
       style={{ boxShadow: drop !== 'none' ? '' : editorRing({ focused: state.focused }, mode), ...dropStyle(drop, mode) }}
       // empty: as wide as a new condition, so adding the first one doesn't push Exit
-      className={`group/section inline-flex ${rows.length ? '' : 'min-w-[346px]'} flex-col gap-3 rounded-card px-5 py-4 outline-none transition-shadow duration-100`}
+      className={`inline-flex ${rows.length ? '' : 'min-w-[346px]'} flex-col gap-3 rounded-card px-5 py-4 outline-none transition-shadow duration-100`}
     >
-      <div {...headerProps} className={`relative ${headerProps?.className ?? ''}`}>
-        {/* ⋮⋮ sits in the left margin, so the title lines up with the blocks. Shows on hover, focus or selection. */}
-        {editor && (
-          <svg
-            width="12"
-            height="14"
-            viewBox="0 0 12 14"
-            aria-hidden="true"
-            className={`absolute top-1/2 -left-4 -translate-y-1/2 transition-opacity ${
-              state.selected ? 'text-brand' : `text-text-subtle group-hover/section:opacity-100 group-focus-visible/section:opacity-100 ${state.inter === 'hover' ? '' : 'opacity-0'}`
-            }`}
-          >
-            {[3, 7, 11].flatMap((y) => [3, 9].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.4" fill="currentColor" />))}
-          </svg>
-        )}
-        <h3 className="m-0 text-title font-semibold">{title}</h3>
+      <div {...headerProps}>
+        <h3 className={`m-0 text-title font-semibold ${editor && state.selected ? 'text-brand' : ''}`}>{title}</h3>
       </div>
       {rows.length > 0 && (
         <div className="flex flex-col items-start">
@@ -241,16 +227,10 @@ export function SelectionBar({ count, onGroup, onDuplicate, onDelete, onClear, g
   );
 }
 
-/** Toast: [✦ for Copilot · </> after your own Run] + text + Undo as a secondary button (FIXES.md 7). */
-export function CanvasToast({ text, onUndo, icon }: { text: string; onUndo?: () => void; icon?: 'ai' | 'code' }) {
+/** Toast: text + Undo as a secondary button. Only for your own edits; Copilot reports in the chat. */
+export function CanvasToast({ text, onUndo }: { text: string; onUndo?: () => void }) {
   return (
     <div role="status" className="inline-flex items-center gap-3 rounded-block border border-border-control bg-surface py-1.5 pr-1.5 pl-3 text-body whitespace-nowrap shadow-surface">
-      {icon === 'ai' && (
-        <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" className="-mr-1 shrink-0 fill-ai">
-          <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
-        </svg>
-      )}
-      {icon === 'code' && <span aria-hidden="true" className="-mr-1 font-mono text-[11px] font-semibold text-text-secondary">&lt;/&gt;</span>}
       {text}
       {onUndo !== undefined && <KitButton variant="secondary" className="!h-7 !px-3 font-medium" onClick={onUndo}>Undo</KitButton>}
     </div>

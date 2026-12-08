@@ -82,7 +82,6 @@ interface CanvasToast {
   text: string;
   undo: boolean;
   /** ✦ when Copilot made the change, </> after your own Run */
-  icon?: 'ai' | 'code';
 }
 
 interface CanvasState extends StrategyTree {
@@ -132,8 +131,8 @@ interface CanvasState extends StrategyTree {
   /** Copilot adds blocks (violet + ✦) at the end of a section; `changes: 0` while it builds one request */
   copilotAdd: (side: Side, nodes: StrategyNode[], description: string, changes?: number) => void;
   /** Copilot's reviewed change, applied */
-  copilotCommit: (t: StrategyTree, description: string, toast?: string) => void;
-  showToast: (text: string, undo?: boolean, icon?: 'ai' | 'code') => void;
+  copilotCommit: (t: StrategyTree, description: string) => void;
+  showToast: (text: string, undo?: boolean) => void;
   /** Run in the Pine Script editor: the canvas redraws to match the code, as one undo step */
   fromCode: (t: StrategyTree, extra: Partial<CanvasState>, description: string) => void;
   /** blocks a Run just changed: they glow once (1s), instead of a toast */
@@ -167,9 +166,9 @@ export const useCanvas = create<CanvasState>((set, get) => {
     useStrategy.getState().edit(description, changes);
   };
 
-  const showToast = (text: string, undo = true, icon?: 'ai' | 'code') => {
+  const showToast = (text: string, undo = true) => {
     clearTimeout(toastTimer);
-    set({ toast: { text, undo, icon } });
+    set({ toast: { text, undo } });
     toastTimer = setTimeout(() => set({ toast: null }), 8000); // Undo stays 8 seconds
   };
 
@@ -384,14 +383,15 @@ export const useCanvas = create<CanvasState>((set, get) => {
     setView: (view) => set({ view }),
     set: (patch) => set(patch),
 
+    // No canvas toast for Copilot: the chat card says what it did and has Undo.
+    // An older toast goes too, or its Undo would undo Copilot's step instead of yours.
     copilotAdd: (side, nodes, description, changes = 1) => {
       const t = treeOf(get());
       const mark = (n: StrategyNode): StrategyNode => (n.kind === 'cond' ? { ...n, copilot: true } : { ...n, children: n.children.map(mark) });
-      commit(insertAt(t, t[side].id, t[side].children.length, nodes.map(mark)), description, {}, changes);
+      commit(insertAt(t, t[side].id, t[side].children.length, nodes.map(mark)), description, { toast: null }, changes);
     },
-    copilotCommit: (next, description, toast) => {
-      commit(next, description, { pending: null });
-      if (toast) showToast(toast, true, 'ai');
+    copilotCommit: (next, description) => {
+      commit(next, description, { pending: null, toast: null });
     },
     glow: [],
     glowOnce: (ids) => {

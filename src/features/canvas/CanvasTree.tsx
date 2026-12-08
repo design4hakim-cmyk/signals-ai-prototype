@@ -140,7 +140,7 @@ export function CopilotPreviewRows({ side }: { side: Side }) {
   const rows = preview.side === side
     ? preview.rows.map((r, i) =>
         r.kind === 'skeleton'
-          ? <div key={`sk${i}`} aria-label="Queued by Copilot" className="h-10 w-[300px] animate-pulse rounded-block border border-dashed border-ai-border bg-ai-tint" />
+          ? <div key={`sk${i}`} aria-label="Queued by Copilot" className="h-10 w-[300px] animate-pulse rounded-block border border-dashed border-ai-border bg-surface" />
           : <div key={`gh${i}`}><StaticNode node={r.cond} ghost /></div>,
       )
     : [];

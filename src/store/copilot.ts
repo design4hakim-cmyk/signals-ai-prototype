@@ -158,8 +158,6 @@ const clearCanvas = () => {
   if (!flatConditions(C().entry).length && !flatConditions(C().exit).length) return;
   C().copilotCommit({ entry: { ...C().entry, children: [] }, exit: { ...C().exit, children: [] } }, 'Copilot started a new strategy');
 };
-/** ✦ toast on the canvas, except in the Pine Script view (no toasts there: the status line says it). */
-const toastAi = (text: string) => { if (useCopilot.getState().view !== 'pine') C().showToast(text, true, 'ai'); };
 const findCond = (pred: (c: Condition) => boolean) => [...flatConditions(C().entry), ...flatConditions(C().exit)].find(pred);
 
 /** A plain answer in words, from what's on the canvas now. */
@@ -259,7 +257,6 @@ export const useCopilot = create<CopilotState>((set, get) => {
         const placeholder = C().copilotPreview?.placeholder ?? null;
         C().copilotAdd(side, conds.slice(from), `Copilot added ${conds.length - from} ${side} condition${conds.length - from > 1 ? 's' : ''}`);
         C().set({ copilotPreview: placeholder ? { side: placeholder, rows: [], placeholder } : null });
-        toastAi(`Added ${conds.length - from} ${side} condition${conds.length - from > 1 ? 's' : ''}`);
         done();
         return;
       }
@@ -306,7 +303,6 @@ export const useCopilot = create<CopilotState>((set, get) => {
         markPine('added the exit');
         C().copilotAdd('exit', [exit], 'Copilot added the exit');
         C().set({ copilotPreview: null });
-        toastAi('Added the exit');
         patch(id, { phase: 'ready', placed: c.entry.length, counts: countsNow() } as Partial<Card>);
       });
     } else {
@@ -374,7 +370,6 @@ export const useCopilot = create<CopilotState>((set, get) => {
               C().set({ copilotPreview: null });
               patch(open.id, { question: null } as Partial<Card>);
             }
-            toastAi('Added 1 condition to Exit');
             card({ kind: 'refineAdd', id, side: 'exit', added: exit, before, after: countsNow(), mark });
           });
           return;
@@ -388,7 +383,6 @@ export const useCopilot = create<CopilotState>((set, get) => {
             const mark = C().history.length;
             markPine('added a volume filter');
             C().copilotAdd('entry', [added], 'Copilot added a volume filter to Entry');
-            toastAi('Added 1 condition to Entry');
             card({ kind: 'refineAdd', id, side: 'entry', added: findCond((c) => c.left?.type === 'indicator' && c.left.id === 'volume') ?? added, before, after: countsNow(), mark });
           });
           return;
@@ -483,7 +477,7 @@ export const useCopilot = create<CopilotState>((set, get) => {
       }
       if (c.removal) next = removeNodes(next, [c.removal.id]);
       markPine('made RSI stricter and removed the volume filter');
-      C().copilotCommit(next, 'Copilot applied 2 changes', get().view === 'pine' ? undefined : 'Applied 2 changes');
+      C().copilotCommit(next, 'Copilot applied 2 changes');
       patch(id, { phase: 'applied' } as Partial<Card>);
     },
     cancelReview: (id) => {
@@ -498,7 +492,6 @@ export const useCopilot = create<CopilotState>((set, get) => {
       markPine('added custom logic');
       C().copilotAdd('entry', partlyFitsEntry(), 'Copilot added a custom logic entry', 1);
       C().copilotAdd('exit', [rsiExit()], 'Copilot added the exit', 0);
-      toastAi('Added to canvas · 1 custom block');
       // the custom block runs on code, so the counts are the board's
       patch(id, { phase: 'built', counts: { entries: 11, exits: 11 }, mark } as Partial<Card>);
     },
@@ -508,7 +501,6 @@ export const useCopilot = create<CopilotState>((set, get) => {
       markPine('simplified the entry');
       C().copilotAdd('entry', simplifiedEntry(), 'Copilot added a simplified entry', 1);
       C().copilotAdd('exit', [rsiExit()], 'Copilot added the exit', 0);
-      toastAi('Added 2 entry conditions');
       patch(id, { phase: 'simplified', counts: countsNow(), mark } as Partial<Card>);
     },
 
