@@ -1,7 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useRef, useState } from 'react';
 import { Popover } from '@/components/ui/Popover';
-import { describeCondition, isComplete } from '@/lib/conditions';
+import { describeCondition } from '@/lib/conditions';
 import { INDICATORS, fmtNum, indicatorDef, inputFields, mathLabel, operandLabel } from '@/lib/indicators';
 import { useCanvas, type EditorPart } from '@/store/canvas';
 import { useCopilot } from '@/store/copilot';
@@ -20,7 +20,7 @@ import { ArithmeticMenu, BlockMenu, IndicatorPicker, IndicatorSettings, MenuRow,
     • A new block walks left to right: Indicator → Relation → Indicator or value.
     • Click the NAME to switch the indicator, the grey SETTINGS to edit them.
     • + − × ÷ is in ⋯ ("Maths on EMA"); a set step shows on the block as "× 1.5".
-    • Leave it half built and the missing field turns red; Update chart waits.
+    • Leave it half built and it stays dashed, never red; the bottom bar says which one to finish.
     • Only the open field gets the selected ring; the block itself doesn't change.
 */
 
@@ -95,19 +95,16 @@ function Block({ cond: real, joinable, changed }: { cond: Condition; joinable: J
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: cond.id });
 
   const mine = editor?.id === cond.id ? editor.part : null;
-  const editing = mine !== null && mine !== 'more';
-  const halfBuilt = !isComplete(cond) && !editing;
 
   return (
     <ConditionBlock
       nodeId={cond.id}
       blockRef={setNodeRef}
       label={describeCondition(cond)}
-      look={isDragging ? 'dragSource' : removing ? 'removing' : halfBuilt ? 'error' : cond.copilot ? 'copilot' : 'normal'}
+      look={isDragging ? 'dragSource' : removing ? 'removing' : cond.copilot ? 'copilot' : 'normal'}
       linked={linked}
       glow={glowing}
       pendingChange={!!proposed}
-      error={halfBuilt ? 'Finish this condition to update the chart' : undefined}
       selected={selected}
       changed={changed}
       joinable={joinable}
@@ -133,17 +130,17 @@ function Block({ cond: real, joinable, changed }: { cond: Condition; joinable: J
       // drag only by ⋮⋮ (§8)
       handleSlot={<span {...attributes} {...listeners}><DragHandle dragging={isDragging} /></span>}
     >
-      <OperandField cond={cond} which="left" mine={mine} editing={editing} />
-      <RelationField cond={cond} open={mine === 'relation'} editing={editing} />
+      <OperandField cond={cond} which="left" mine={mine} />
+      <RelationField cond={cond} open={mine === 'relation'} />
       {proposed && real.right?.type === 'number' && <s className="text-label text-text-subtle">{real.right.value}</s>}
-      <OperandField cond={cond} which="right" mine={mine} editing={editing} />
+      <OperandField cond={cond} which="right" mine={mine} />
     </ConditionBlock>
   );
 }
 
 /* ── Indicator / value field, with its settings and arithmetic ── */
 
-function OperandField({ cond, which, mine, editing }: { cond: Condition; which: 'left' | 'right'; mine: EditorPart | null; editing: boolean }) {
+function OperandField({ cond, which, mine }: { cond: Condition; which: 'left' | 'right'; mine: EditorPart | null }) {
   const { openEditor, closeEditor, setOperand } = useCanvas.getState();
   const o = cond[which];
   const settings: EditorPart = which === 'left' ? 'leftSettings' : 'rightSettings';
@@ -165,13 +162,12 @@ function OperandField({ cond, which, mine, editing }: { cond: Condition; which: 
   );
 
   if (!o) {
-    // dashed while you build it; red once you've clicked away (§8 "Half-built block")
     return (
       <Popover floating open={mine === which} onClose={closeEditor} trigger={
         <FieldAtom
           kind={which === 'right' ? 'value' : 'operand'}
-          semantic={editing ? 'empty' : 'error'}
-          label={!editing ? 'Pick indicator' : which === 'left' ? 'Indicator' : 'Indicator or value'}
+          semantic="empty"
+          label={which === 'left' ? 'Indicator' : 'Indicator or value'}
           open={mine === which}
           onClick={() => toggle(which)}
         />
@@ -271,15 +267,14 @@ function SettingsEditor({ cond, which, operand, onClose }: { cond: Condition; wh
 
 /* ── Relation ──────────────────────────────────────────────────── */
 
-function RelationField({ cond, open, editing }: { cond: Condition; open: boolean; editing: boolean }) {
+function RelationField({ cond, open }: { cond: Condition; open: boolean }) {
   const { openEditor, closeEditor, setRelation } = useCanvas.getState();
-  const missing = !cond.relation && !editing;
   return (
     <Popover floating open={open} onClose={closeEditor} trigger={
       <FieldAtom
         kind="relation"
-        semantic={cond.relation ? 'normal' : missing ? 'error' : 'empty'}
-        label={cond.relation ?? (missing ? 'Pick relation' : 'Relation')}
+        semantic={cond.relation ? 'normal' : 'empty'}
+        label={cond.relation ?? 'Relation'}
         open={open}
         onClick={() => (open ? closeEditor() : openEditor(cond.id, 'relation'))}
       />

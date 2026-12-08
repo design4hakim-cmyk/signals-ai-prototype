@@ -133,8 +133,8 @@ export function IndicatorPicker({
   const kb = keyboardRow ?? (q ? 0 : undefined);
 
   return (
-    <MenuSurface width={300} label="Pick an indicator">
-      <div className="p-2 pb-1">
+    <MenuSurface width={336} label="Pick an indicator">
+      <div className="p-2 pb-3">
         <label className="flex h-8 items-center gap-2 rounded-control border border-border-control px-2.5 text-text-subtle focus-within:border-transparent" style={{ boxShadow: editorRing({ focused: true }) }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search indicators" aria-label="Search indicators" className="min-w-0 grow bg-transparent text-body text-text-primary outline-none placeholder:text-text-subtle" />
@@ -142,7 +142,7 @@ export function IndicatorPicker({
       </div>
       {onValue && (
         <form
-          className="flex items-center gap-2 px-2.5 pb-1.5"
+          className="flex items-center gap-2 px-2.5 pb-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (valueOk) onValue(num);
@@ -153,7 +153,7 @@ export function IndicatorPicker({
           <KitButton variant="secondary" type="submit" disabled={!valueOk}>Use</KitButton>
         </form>
       )}
-      <div role="tablist" className="flex flex-wrap gap-1 px-2 pb-1">
+      <div role="tablist" className="flex flex-wrap gap-1.5 px-2 pb-2">
         {CATEGORIES.map((c) => (
           <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} style={{ boxShadow: editorRing({ selected: cat === c }) }} className="h-6 rounded-chip bg-surface-selected px-2 text-label font-medium text-text-primary hover:bg-row-pressed">
             {c}
@@ -168,6 +168,8 @@ export function IndicatorPicker({
       ) : (
         <>
           <SectionLabel>{q ? 'Matches' : cat === 'All' ? 'Favourites & recent' : cat}</SectionLabel>
+          {/* scrolls inside the dropdown, so the last ones are always reachable */}
+          <div className="max-h-[272px] overflow-y-auto overscroll-contain">
           <Rows>
             {list.map((o, i) => {
               const fav = favs.has(o.short);
@@ -189,6 +191,7 @@ export function IndicatorPicker({
               );
             })}
           </Rows>
+          </div>
         </>
       )}
     </MenuSurface>
