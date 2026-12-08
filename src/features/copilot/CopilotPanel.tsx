@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
-import { ArrowIcon, MicIcon, PlusIcon } from '@/components/ui/icons';
+import { ArrowIcon, CloseIcon, MicIcon, PlusIcon } from '@/components/ui/icons';
 import { copilotTake, kiloRupees, resultsView, variantFor } from '@/lib/backtestData';
 import { copilotStarters, mockUser } from '@/mock/copilot';
 import { useBacktest } from '@/store/backtest';
@@ -142,12 +142,14 @@ export function CopilotPanel() {
         <h2 className="m-0 text-body-lg font-semibold">Signals Copilot</h2>
         <button
           type="button"
-          aria-pressed={view === 'pine'}
+          aria-label={view === 'pine' ? 'Close Pine Script' : undefined}
+          title={view === 'pine' ? 'Close Pine Script' : undefined}
           onClick={() => setView(view === 'pine' ? 'chat' : 'pine')}
           // Plex 12.5 label; only the </> glyph is mono (FIXES.md 6)
           className={`relative inline-flex h-7 items-center gap-1.5 rounded-segment-item border px-2.5 font-sans text-chip font-normal outline-none focus-visible:shadow-focus-ring ${view === 'pine' ? 'border-brand bg-brand-tint text-brand' : 'border-border-control bg-surface text-text-secondary hover:bg-surface-hover'}`}
         >
           <CodeGlyph /> Pine Script
+          {view === 'pine' && <CloseIcon size={13} />}
           {/* code that hasn't run waits as a draft */}
           {codeDraft && view !== 'pine' && <span aria-label="Code not run yet" title="Code not run yet" className="absolute -top-1 -right-1 size-2 rounded-full bg-brand ring-2 ring-surface" />}
         </button>
