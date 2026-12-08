@@ -7,12 +7,13 @@ import type { Limits } from '@/lib/signals';
   Workspace store = what we trade + what the chart shows.
 
   Key rule from the bottom-bar sheet (K12):
-  any change to instrument, chart data, timeframe, period or the strategy
+  any change to chart data, timeframe, period or the strategy
   PAUSES the chart. Nothing recalculates by itself — the user presses
   "Update chart". So we keep two copies:
     • the current choices (what the bar shows)
     • `applied` (what the chart was last drawn with)
-  Limits are different: they apply right away.
+  Limits and the instrument are different: they apply right away. The instrument can be
+  changed in the context bar or above the chart; both always show the same one.
 */
 
 export interface ChartInputs {
@@ -85,10 +86,18 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     panelSize: 'half',
 
     // Switching instrument keeps chart data unless it can't be used (Perpetual on NIFTY → Spot)
+    // and redraws the chart at once. Other changes that are waiting keep waiting.
     setInstrument: (instrument) =>
-      change({
-        instrument,
-        chartData: unavailableReason(get().chartData.kind, instrument) ? { kind: 'spot' } : get().chartData,
+      set((s) => {
+        if (instrument === s.instrument) return s;
+        const usable = (cd: ChartData): ChartData => (unavailableReason(cd.kind, instrument) ? { kind: 'spot' } : cd);
+        return {
+          instrument,
+          chartData: usable(s.chartData),
+          applied: { ...s.applied, instrument, chartData: usable(s.applied.chartData) },
+          chartStatus: s.chartStatus === 'updated' ? 'current' : s.chartStatus,
+          previousCounts: null, // the +12 pills compared the old instrument
+        };
       }),
     setChartData: (chartData) => change({ chartData }),
     setTimeframe: (timeframe) => change({ timeframe }),

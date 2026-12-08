@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import { bar } from '@/components/ui/barControl';
+import { ChevronDownIcon } from '@/components/ui/icons';
+import { Popover } from '@/components/ui/Popover';
+import { InstrumentMenu } from '@/features/context-bar/InstrumentMenu';
 import { longLabel } from '@/lib/describeChartData';
 import { PriceChart } from '@/features/chart/PriceChart';
 import { useUnfinished } from '@/store/canvas';
@@ -14,8 +18,8 @@ import { useAppliedChart } from './useSignals';
   entry/exit counts; opening it shows the log. Green = entries, red = exits,
   used only on numbers and markers.
 
-  What pauses the chart: any strategy edit, or a change to instrument, chart data,
-  timeframe or period. One way to refresh: the outlined "Update chart" button.
+  What pauses the chart: any strategy edit, or a change to chart data, timeframe or period.
+  The instrument redraws it at once, from the context bar or from its name above the chart. One way to refresh: the outlined "Update chart" button.
   Three sizes: minimized (just this bar), half (default), full (up to the top nav).
   Full floats over the canvas, so the canvas and its camera stay as they were.
 
@@ -29,7 +33,8 @@ export function BottomPanel() {
   const entry = useStrategy((s) => s.entry);
   const unfinished = useUnfinished();
   const paused = pendingChanges > 0 || chartStatus === 'error' || (!!unfinished && chartStatus !== 'updating');
-  const caption = `${longLabel(applied.chartData, applied.instrument)} · ${applied.timeframe} · ${applied.period}`;
+  // what the chart plots, after the instrument's name
+  const caption = `${longLabel(applied.chartData, '').trim()} · ${applied.timeframe} · ${applied.period}`;
 
   return (
     <>
@@ -41,17 +46,17 @@ export function BottomPanel() {
     >
       {panelOpen && (
         <div className="relative min-h-0 grow px-4 pt-2.5">
-          <div className={`flex h-full flex-col transition-opacity ${paused || chartStatus === 'updating' ? 'opacity-45' : ''}`}>
-            {bottomTab === 'chart' ? (
-              <>
-                <span className="mb-1.5 text-label text-text-tertiary">{caption}</span>
-                <div className="min-h-0 grow overflow-hidden rounded-control border border-border-subtle">
-                  <PriceChart candles={candles} trades={signals?.trades} />
-                </div>
-              </>
-            ) : (
-              <SignalLog />
+          <div className="flex h-full flex-col">
+            {/* stays clear while the chart is faded, so it still looks clickable */}
+            {bottomTab === 'chart' && (
+              <div className="mb-1.5 flex items-center text-label text-text-tertiary">
+                <ChartInstrument />
+                <span className="truncate">{caption}</span>
+              </div>
             )}
+            <div className={`min-h-0 grow transition-opacity ${bottomTab === 'chart' ? 'overflow-hidden rounded-control border border-border-subtle' : ''} ${paused || chartStatus === 'updating' ? 'opacity-45' : ''}`}>
+              {bottomTab === 'chart' ? <PriceChart candles={candles} trades={signals?.trades} /> : <SignalLog />}
+            </div>
           </div>
           {paused && chartStatus !== 'updating' && (
             <span className="absolute top-1.5 left-1/2 -translate-x-1/2 rounded-chip border border-border-control bg-surface px-2.5 py-1 whitespace-nowrap text-label font-medium text-text-secondary shadow-segment">
@@ -78,6 +83,37 @@ export function BottomPanel() {
       </div>
     </section>
     </>
+  );
+}
+
+/** The instrument above the chart: the same menu and the same choice as "Instrument" in the context bar. */
+function ChartInstrument() {
+  const { instrument, setInstrument } = useWorkspace();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <Popover
+      floating
+      open={open}
+      onClose={close}
+      trigger={
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={`Chart instrument: ${instrument}`}
+          title="Change instrument"
+          onClick={() => setOpen((o) => !o)}
+          // -my: the hover box is taller than the text line, without pushing the chart down
+          className={`-my-1 mr-0.5 -ml-1.5 flex h-6 items-center gap-1 rounded-tag px-1.5 font-medium text-text-primary outline-none focus-visible:shadow-focus-ring ${open ? 'bg-brand-tint' : 'hover:bg-surface-selected'}`}
+        >
+          {instrument}
+          <span className={`text-text-subtle transition-transform ${open ? 'rotate-180' : ''}`}><ChevronDownIcon size={11} /></span>
+        </button>
+      }
+    >
+      <InstrumentMenu value={instrument} onPick={(i) => { setInstrument(i); close(); }} />
+    </Popover>
   );
 }
 
