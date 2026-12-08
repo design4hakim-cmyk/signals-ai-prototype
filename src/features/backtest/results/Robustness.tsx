@@ -1,12 +1,13 @@
-import { useRef } from 'react';
-import { atConfidence, IN_OUT, inOutSample, monteCarlo, MONTE_CARLO, num, rupees, sampleVerdict, tone, type ResultsView, type SampleRow } from '@/lib/backtestData';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { atConfidence, IN_OUT, inOutSample, monteCarlo, monteCarloNow, MONTE_CARLO, num, rupees, sampleVerdict, tone, type ResultsView, type SampleRow } from '@/lib/backtestData';
 import { useResultsView } from '@/store/results';
 import { Card, InfoTip, SecondaryButton, SectionTitle } from './bits';
 import { TIPS } from './helpers';
 
 /*
   6 · Robustness — "Is this result luck or curve-fitting?"
-    Monte Carlo: reshuffle the trades 10,000 times; idle → running → result (says what to do).
+    Monte Carlo: reshuffle the trades 10,000 times. Already calculated when the results open;
+                 "Run again" shuffles afresh. The bars grow so both cards are equally tall.
     In-sample vs out-of-sample: split the period; does the second part hold up?
 */
 
@@ -14,7 +15,7 @@ export function Robustness({ view }: { view: ResultsView }) {
   return (
     <div className="flex flex-col gap-2.5">
       <SectionTitle title="Robustness" sub="Is this result luck or curve-fitting?" />
-      <div className="grid grid-cols-2 items-start gap-3.5">
+      <div className="grid grid-cols-2 gap-3.5">
         <MonteCarloCard view={view} />
         <InOutSampleCard view={view} />
       </div>
@@ -23,22 +24,34 @@ export function Robustness({ view }: { view: ResultsView }) {
 }
 
 function MonteCarloCard({ view }: { view: ResultsView }) {
-  const { mc, confidence, set } = useResultsView();
+  const { confidence, set } = useResultsView();
   const sims = MONTE_CARLO.simulations;
-  const cancel = useRef({ cancelled: false });
+  // deferred: typing in the setup name stays quick
+  const trades = useDeferredValue(view.trades);
+  const first = useMemo(() => monteCarloNow(trades, sims), [trades, sims]);
+  // a re-run counts only for the trades it ran on; another setup or filter starts from its own first run
+  const [rerun, setRerun] = useState<{ trades: typeof trades; sorted: number[] } | null>(null);
+  const [done, setDone] = useState<number | null>(null);
+  const runs = useRef(0);
+  const token = useRef({ cancelled: false });
+  const sorted = rerun?.trades === trades ? rerun.sorted : first;
 
-  const run = async () => {
-    cancel.current.cancelled = true;
-    const token = { cancelled: false };
-    cancel.current = token;
-    set({ mc: { phase: 'running', done: 0 } });
-    const sorted = await monteCarlo(view.trades, sims, (done) => !token.cancelled && set({ mc: { phase: 'running', done } }), token);
-    if (sorted) set({ mc: { phase: 'result', sorted } });
+  // leaving, or different trades: drop a run that's still going
+  useEffect(() => () => { token.current.cancelled = true; setDone(null); }, [trades]);
+
+  const runAgain = async () => {
+    token.current = { cancelled: false };
+    setDone(0);
+    const mine = token.current;
+    const next = await monteCarlo(trades, sims, ++runs.current, (n) => !mine.cancelled && setDone(n), mine);
+    if (!next) return;
+    setRerun({ trades, sorted: next });
+    setDone(null);
   };
 
   return (
     <Card title="Monte Carlo drawdown" right={<InfoTip text={TIPS.monteCarlo} />}>
-      <div className="flex flex-col gap-3 px-4 pb-4">
+      <div className="flex grow flex-col gap-3 px-4 pb-4">
         <p className="m-0 text-label text-text-secondary">
           Reshuffles the order of your {view.stats.trades} trades {sims.toLocaleString('en-IN')} times to see how deep the drawdown could get by luck alone.
         </p>
@@ -51,21 +64,21 @@ function MonteCarloCard({ view }: { view: ResultsView }) {
           <span className="flex justify-between text-[10.5px] text-text-subtle"><span>1</span><span>99</span></span>
         </label>
 
-        {mc.phase === 'running' && (
-          <div className="flex flex-col gap-1.5">
-            <div className="h-1.5 overflow-hidden rounded-full bg-surface-selected">
-              <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${(mc.done / sims) * 100}%` }} />
-            </div>
-            <span className="text-label text-text-tertiary tabular-nums">Simulating… {mc.done.toLocaleString('en-IN')} of {sims.toLocaleString('en-IN')}</span>
-          </div>
-        )}
-        {mc.phase === 'result' && <McResult sorted={mc.sorted} confidence={confidence} backtest={view.stats.mdd} />}
+        <McResult sorted={sorted} confidence={confidence} backtest={view.stats.mdd} />
 
-        {mc.phase !== 'running' && (
-          <div>
-            <SecondaryButton onClick={run}>{mc.phase === 'result' ? 'Run again' : `Run ${sims.toLocaleString('en-IN')} simulations`}</SecondaryButton>
-          </div>
-        )}
+        {/* same height either way, so the card never jumps */}
+        <div className="flex h-[30px] items-center">
+          {done === null ? (
+            <SecondaryButton onClick={runAgain}>Run again</SecondaryButton>
+          ) : (
+            <div className="flex grow flex-col gap-1.5">
+              <div className="h-1.5 overflow-hidden rounded-full bg-surface-selected">
+                <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${(done / sims) * 100}%` }} />
+              </div>
+              <span className="text-label text-text-tertiary tabular-nums">Simulating… {done.toLocaleString('en-IN')} of {sims.toLocaleString('en-IN')}</span>
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );
@@ -85,8 +98,8 @@ function McResult({ sorted, confidence, backtest }: { sorted: number[]; confiden
   const k = (v: number) => `${v < 0 ? '−' : ''}₹${Math.round(Math.abs(v) / 1000)}K`;
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <div role="img" aria-label="Distribution of simulated max drawdowns" className="flex h-[86px] items-end gap-[2px] border-b border-border-control">
+    <div className="flex grow flex-col gap-2.5">
+      <div role="img" aria-label="Distribution of simulated max drawdowns" className="flex min-h-[86px] grow items-end gap-[2px] border-b border-border-control">
         {counts.map((c, i) => {
           const binHi = lo + (i + 1) * w;
           return (
@@ -126,7 +139,7 @@ function InOutSampleCard({ view }: { view: ResultsView }) {
   ];
   return (
     <Card title="In-sample vs out-of-sample" right={<InfoTip text={TIPS.inOut} />}>
-      <div className="flex flex-col gap-3 px-4 pb-4">
+      <div className="flex grow flex-col gap-3 px-4 pb-4">
         <p className="m-0 text-label text-text-secondary">
           Splits the period in two. If the second half (never used to tune the strategy) holds up, the results are less likely to be curve-fitted.
         </p>
@@ -165,7 +178,7 @@ function InOutSampleCard({ view }: { view: ResultsView }) {
           <span aria-hidden="true" className="font-semibold text-brand">≈</span>
           {sampleVerdict(r.in, r.out)}
         </p>
-        <div>
+        <div className="mt-auto flex h-[30px] items-center">
           <button type="button" onClick={() => set({ splitOnChart: !splitOnChart })} className="text-label font-medium text-brand hover:underline">
             {splitOnChart ? 'Hide the split on the chart' : 'Show the split on the chart'}
           </button>

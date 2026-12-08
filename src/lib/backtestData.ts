@@ -303,15 +303,13 @@ function vary(trades: Trade[], seed: number): Trade[] {
 
 /* ── Robustness ────────────────────────────────────────────────── */
 
-/** Max drawdown of each of `sims` reshuffles; calls back with progress. */
-export async function monteCarlo(trades: Trade[], sims: number, onProgress: (done: number) => void, signal?: { cancelled: boolean }) {
-  const r = rng(trades.length * 7919);
+/** Reshuffles the trades and notes each max drawdown. Call it with how many more to do. */
+function shuffler(trades: Trade[], seed: number) {
+  const r = rng(seed);
   const pnl = trades.map((t) => t.pnl);
   const out: number[] = [];
-  const chunk = 400;
-  for (let s = 0; s < sims; s += chunk) {
-    if (signal?.cancelled) return null;
-    for (let k = s; k < Math.min(sims, s + chunk); k++) {
+  return (count: number) => {
+    for (let k = 0; k < count; k++) {
       for (let i = pnl.length - 1; i > 0; i--) {
         const j = Math.floor(r() * (i + 1));
         [pnl[i], pnl[j]] = [pnl[j], pnl[i]];
@@ -324,10 +322,25 @@ export async function monteCarlo(trades: Trade[], sims: number, onProgress: (don
       }
       out.push(mdd);
     }
+    return out;
+  };
+}
+const deepestFirst = (out: number[]) => out.sort((a, b) => a - b);
+
+/** The run you see first: calculated together with the results. Same trades → same result. */
+export const monteCarloNow = (trades: Trade[], sims: number) => deepestFirst(shuffler(trades, trades.length * 7919)(sims));
+
+/** "Run again": a fresh shuffle (`again` = 1, 2, 3…), with progress. */
+export async function monteCarlo(trades: Trade[], sims: number, again: number, onProgress: (done: number) => void, signal: { cancelled: boolean }) {
+  const shuffle = shuffler(trades, trades.length * 7919 + again);
+  const chunk = 400;
+  for (let s = 0; s < sims; s += chunk) {
+    if (signal.cancelled) return null;
+    shuffle(Math.min(chunk, sims - s));
     onProgress(Math.min(sims, s + chunk));
     await new Promise((res) => setTimeout(res, 16)); // let the progress bar draw
   }
-  return out.sort((a, b) => a - b); // deepest first
+  return signal.cancelled ? null : deepestFirst(shuffle(0));
 }
 
 /** The drawdown that `confidence`% of simulations stay above. */

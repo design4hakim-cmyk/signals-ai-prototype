@@ -79,6 +79,8 @@ src/
 - Chart signals are an arrow + a small Entry / Exit chip (`features/chart/signalMarks.ts`). When zoomed out too far, chips that would overlap hide; arrows stay.
 - A half-built condition stays dashed and calm after you click away, never red (decided 8 Dec, replaces the canvas kit's "Half-built block"). The bottom bar says "Finish condition 2 first". A click anywhere outside closes a dropdown.
 - Copilot's blocks are white with a violet outline and ✦, never a violet fill. Copilot never shows a toast on the canvas; its chat card says what changed and has Undo (both decided 8 Dec, replace the Copilot kit).
+- Scroll bars are thin and light (`--color-scrollbar`). A row that scrolls sideways uses `components/ui/ScrollRow`: no browser bar, faded edges, a short marker under it on hover.
+- Monte Carlo is already calculated (95%) when results open; no idle state. Both Robustness cards are equally tall.
 - Perpetual Future is crypto-only (disabled for indices with "Only for crypto").
 - Mock data is seeded: same inputs → same chart and results.
 - No Scenarios switcher (Hakim removed it on 3 Nov): every state must be reachable by clicking through the real flow. Storybook shows component states.

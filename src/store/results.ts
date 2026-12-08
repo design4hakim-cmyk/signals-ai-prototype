@@ -6,7 +6,6 @@ import { create } from 'zustand';
 */
 
 export type SortKey = 'date' | 'pnl' | 'vix';
-export type McState = { phase: 'idle' } | { phase: 'running'; done: number } | { phase: 'result'; sorted: number[] };
 
 interface ResultsViewState {
   /** applied VIX range; null = all trades */
@@ -16,7 +15,6 @@ interface ResultsViewState {
   split: number;
   splitOnChart: boolean;
   confidence: number;
-  mc: McState;
   sort: { key: SortKey; dir: 'asc' | 'desc' };
   sortOpen: boolean;
   page: number;
@@ -36,7 +34,6 @@ const initial = {
   split: 0.7,
   splitOnChart: false,
   confidence: 95,
-  mc: { phase: 'idle' } as McState,
   sort: { key: 'date' as SortKey, dir: 'asc' as const },
   sortOpen: false,
   page: 1,

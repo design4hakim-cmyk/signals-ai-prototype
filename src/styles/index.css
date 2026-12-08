@@ -21,6 +21,16 @@
   button {
     cursor: pointer;
   }
+  /* thin, light scroll bars everywhere */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+}
+
+/* Scrolls, but shows no bar (ScrollRow draws its own small marker) */
+@utility no-scrollbar {
+  scrollbar-width: none;
 }
 
 /* The dotted background of the strategy canvas */

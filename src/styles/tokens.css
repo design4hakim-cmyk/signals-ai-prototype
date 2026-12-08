@@ -52,6 +52,7 @@
   --color-border-strong: #b9c0c9; /* context bar while a menu is open */
   --color-border-radio: #c3c7cd; /* unselected radio ring */
   --color-border-subtle: #f0f1f3; /* list rows, chart frame */
+  --color-scrollbar: #d3d7dd; /* every scroll bar, and the marker under a sideways row */
   --color-line-connector: #cfd3d9; /* thin lines joining Entry / Exit to their blocks */
   --color-line-node: #b9bec6; /* disabled text in Combined */
   --color-canvas-dot: #e2e5e9;
