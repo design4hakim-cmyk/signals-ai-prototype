@@ -157,7 +157,6 @@ export function StrategyCanvas() {
   };
 
   const dot = 16 * view.zoom;
-  const isEmpty = !codeOnly && !flatConditions(entry).length && !flatConditions(exit).length;
 
   return (
     <section aria-label="Strategy canvas" className="relative min-h-0 grow overflow-hidden">
@@ -188,11 +187,6 @@ export function StrategyCanvas() {
             </div>
             {codeOnly && <CodeOnlyCard />}
             {marquee && <div className="pointer-events-none absolute border border-brand bg-brand-tint" style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h, opacity: 0.7 }} />}
-            {isEmpty && !activeId && (
-              <p className="pointer-events-none absolute right-6 bottom-16 m-0 max-w-[300px] text-right text-balance text-label text-text-muted">
-                Describe your strategy to Copilot, or press + Add Entry Condition.
-              </p>
-            )}
           </div>
 
           <DragOverlay dropAnimation={null}>

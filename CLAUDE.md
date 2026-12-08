@@ -74,7 +74,7 @@ src/
 - Editing a setup outdates only that tab; a change on Build outdates every setup that ran.
 - Run status and saved status never share a button (Run lives in the tab row, Save/Update setup in the header).
 - Chart / signal log panel has three sizes (decided 8 Dec): minimized (just the bar), half (default, 240px), full (floats over the canvas up to the top nav). `panelSize` in `store/workspace.ts`.
-- Quiet canvas (decided 8 Dec, replaces the canvas kit where they differ): Entry / Exit are just a title, the logic word (2+ conditions) and the blocks. No sub-text, no “Check on candle close” row (timing is changed in Pine Script), no connecting lines. The section's ⋮⋮ shows on hover and turns blue when selected; no ring around a whole section. Add buttons are outlined blue, never filled.
+- Quiet canvas (decided 8 Dec, replaces the canvas kit where they differ): Entry / Exit are just a title, the logic word (2+ conditions) and the blocks. No sub-text, no “Check on candle close” row (timing is changed in Pine Script), no connecting lines. No hint text on an empty canvas. The section's ⋮⋮ shows on hover and turns blue when selected; no ring around a whole section. Add buttons are outlined blue, never filled.
 - Nothing on the canvas moves on hover (decided 8 Dec): a block never changes width; its ☐ ⋯ ⋮⋮ float outside it, and + − × ÷ is in ⋯ ("Maths on EMA"). Exit always keeps one safe distance (`SAFE_GAP`) from the widest Entry block and glides only when the strategy really changes.
 - Perpetual Future is crypto-only (disabled for indices with "Only for crypto").
 - Mock data is seeded: same inputs → same chart and results.
