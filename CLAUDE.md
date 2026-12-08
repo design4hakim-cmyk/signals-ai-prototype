@@ -32,7 +32,7 @@ Canvas artifact **"Signals AI · All flows"**: https://claude.ai/artifact/6vqCnc
 - **Brand blue `#0782DA`.** Violet is reserved for **Copilot provenance only** (✦ badge + violet on things Copilot added or changed), never for hover, focus or decoration (decided 2 Nov after the design-system review; this replaces the earlier "no purple" rule). `--color-ai-*` in `tokens.css` is the violet set.
 - **One filled-blue button on screen at a time.** Secondary = outlined blue. Navigation = segmented control (never filled blue).
 - BUY = green, SELL = red. Used only on numbers, markers and position chips.
-- **Sharp corners** (decided 8 Dec): tags 3 · buttons, chips, inputs 4 · blocks 6 · cards 8 · dialogs 10, all from `--radius-*` in `tokens.css`. No pill buttons or pill chips; only dots, radios, switches and the canvas + stay round. This replaces the radii written in the design kits.
+- **Softly sharp corners** (decided 8 Dec): tags 4 · chips and small buttons 5 · larger buttons and inputs 6 · blocks 8 · cards 10 · dialogs 12, all from `--radius-*` in `tokens.css`. No pill buttons or pill chips; only dots, radios, switches and the canvas + stay round. This replaces the radii written in the design kits.
 - Plain language in UI copy. Same components everywhere.
 - **Bars match the Copilot panel** (decided 8 Dec): top nav, context bar and bottom bar use one scale from `components/ui/barControl.ts` (28px controls, 12.5 text, 16px secondary-grey icons). Never write a size in a bar. This replaces the sizes on the `TopNav-Components` and `K12` sheets.
 - Indian markets: NSE hours Mon–Fri 09:15–15:30 IST; ₹ with Indian grouping (`toLocaleString('en-IN')`). BTCUSD trades 24/7.

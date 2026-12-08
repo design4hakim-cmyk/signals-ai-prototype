@@ -14,7 +14,7 @@ export const Spark = ({ size = 14 }: { size?: 12 | 13 | 14 | 16 }) => (
 
 /** Your message. Copilot never speaks in bubbles, only in cards. */
 export const UserBubble = ({ children }: { children: ReactNode }) => (
-  <div className="ml-auto max-w-[330px] rounded-card rounded-br-[2px] bg-surface-selected px-3 py-2.5 text-body">{children}</div>
+  <div className="ml-auto max-w-[330px] rounded-card rounded-br-[3px] bg-surface-selected px-3 py-2.5 text-body">{children}</div>
 );
 
 export const ValueChip = ({ children }: { children: ReactNode }) => (

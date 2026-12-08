@@ -182,15 +182,15 @@
   --text-display--line-height: 28px;
 
   /* ── Radius */
-  /* Sharp and compact (8 Dec). Change the whole product's corners here; never write a radius in a component. */
-  --radius-tag: 3px; /* small badges, value chips, the white pill inside a tab track */
-  --radius-chip: 4px; /* chips, small buttons */
-  --radius-control: 4px; /* buttons, inputs, dropdowns */
-  --radius-segment-item: 4px;
-  --radius-segment: 5px; /* segmented control track */
-  --radius-block: 6px; /* condition blocks, small menus, boxes inside a card */
-  --radius-card: 8px; /* Copilot cards, menus, panels */
-  --radius-dialog: 10px;
+  /* Compact, softly sharp (8 Dec). Change the whole product's corners here; never write a radius in a component. */
+  --radius-tag: 4px; /* small badges, value chips, the white pill inside a tab track */
+  --radius-chip: 5px; /* chips, small (28px) buttons */
+  --radius-control: 6px; /* larger buttons, inputs, dropdowns */
+  --radius-segment-item: 6px;
+  --radius-segment: 7px; /* segmented control track */
+  --radius-block: 8px; /* condition blocks, small menus, boxes inside a card */
+  --radius-card: 10px; /* Copilot cards, menus, panels */
+  --radius-dialog: 12px;
   --radius-pill: 999px; /* dots and switches only, never a button or a chip */
 
   /* ── Elevation */
