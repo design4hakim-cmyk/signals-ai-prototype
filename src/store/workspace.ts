@@ -25,6 +25,8 @@ export interface ChartInputs {
 
 export type ChartStatus = 'current' | 'updating' | 'updated' | 'error';
 
+export type PanelSize = 'min' | 'half' | 'full';
+
 interface WorkspaceState extends ChartInputs {
   applied: ChartInputs;
   pendingChanges: number;
@@ -35,7 +37,8 @@ interface WorkspaceState extends ChartInputs {
   limits: Limits;
 
   bottomTab: 'chart' | 'signals';
-  panelOpen: boolean;
+  /** chart / signal log: just the bar, half (default), or up to the top nav */
+  panelSize: PanelSize;
 
   setInstrument: (v: Instrument) => void;
   setChartData: (v: ChartData) => void;
@@ -45,7 +48,7 @@ interface WorkspaceState extends ChartInputs {
   updateChart: (current: { entries: number; exits: number }) => void;
   setLimits: (l: Partial<Limits>) => void;
   setBottomTab: (t: 'chart' | 'signals') => void;
-  togglePanel: () => void;
+  setPanelSize: (s: PanelSize) => void;
   set: (patch: Partial<WorkspaceState>) => void;
 }
 
@@ -79,7 +82,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     failNextUpdate: false,
     limits: { openAtOnce: 1, perDay: 3 },
     bottomTab: 'chart',
-    panelOpen: true,
+    panelSize: 'half',
 
     // Switching instrument keeps chart data unless it can't be used (Perpetual on NIFTY → Spot)
     setInstrument: (instrument) =>
@@ -112,8 +115,9 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     },
 
     setLimits: (l) => set((s) => ({ limits: { ...s.limits, ...l } })),
-    setBottomTab: (bottomTab) => set({ bottomTab, panelOpen: true }),
-    togglePanel: () => set((s) => ({ panelOpen: !s.panelOpen })),
+    // a minimized panel opens to half; an open one keeps its size
+    setBottomTab: (bottomTab) => set((s) => ({ bottomTab, panelSize: s.panelSize === 'min' ? 'half' : s.panelSize })),
+    setPanelSize: (panelSize) => set({ panelSize }),
     set: (patch) => set(patch),
   };
 });

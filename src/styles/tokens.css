@@ -208,7 +208,7 @@
   /* ── Layout sizes (fixed parts of the workspace) */
   --spacing-topbar: 56px;
   --spacing-contextbar: 44px; /* same as the Pine Script toolbar, so the divider runs straight across */
-  --spacing-bottompanel: 340px; /* chart panel height (above the bar) */
+  --spacing-bottompanel: 240px; /* chart / signal log at half size (above the bar) */
   --spacing-bottombar: 44px;
   --spacing-copilot: 440px;
   --spacing-control: 36px; /* default button height */

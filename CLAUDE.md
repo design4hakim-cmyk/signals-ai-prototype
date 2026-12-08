@@ -73,6 +73,7 @@ src/
 - Trade button is filled only when backtest results are current; otherwise outlined.
 - Editing a setup outdates only that tab; a change on Build outdates every setup that ran.
 - Run status and saved status never share a button (Run lives in the tab row, Save/Update setup in the header).
+- Chart / signal log panel has three sizes (decided 8 Dec): minimized (just the bar), half (default, 240px), full (floats over the canvas up to the top nav). `panelSize` in `store/workspace.ts`.
 - Perpetual Future is crypto-only (disabled for indices with "Only for crypto").
 - Mock data is seeded: same inputs → same chart and results.
 - No Scenarios switcher (Hakim removed it on 3 Nov): every state must be reachable by clicking through the real flow. Storybook shows component states.

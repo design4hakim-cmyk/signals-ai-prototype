@@ -43,7 +43,8 @@ export function SignalLog() {
     <div className="flex h-full flex-col pb-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-label text-text-tertiary">
-          {trades.length} trades · {open} open · {applied.instrument} {applied.chartData.kind === 'spot' ? 'Spot' : ''} {applied.timeframe} · {applied.period}
+          {trades.length} trades · {open} open
+          <span className="@max-[620px]:hidden"> · {applied.instrument} {applied.chartData.kind === 'spot' ? 'Spot' : ''} {applied.timeframe} · {applied.period}</span>
         </span>
         <button type="button" onClick={exportCsv} className="h-7 rounded-chip border border-border-control bg-surface px-2.5 text-label font-medium hover:bg-surface-hover">
           Export CSV

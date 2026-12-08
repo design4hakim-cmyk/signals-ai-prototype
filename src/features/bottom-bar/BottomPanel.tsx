@@ -1,10 +1,9 @@
 import { bar } from '@/components/ui/barControl';
-import { CollapseIcon, ExpandIcon } from '@/components/ui/icons';
 import { longLabel } from '@/lib/describeChartData';
 import { PriceChart } from '@/features/chart/PriceChart';
 import { useUnfinished } from '@/store/canvas';
 import { useStrategy } from '@/store/strategy';
-import { useWorkspace } from '@/store/workspace';
+import { useWorkspace, type PanelSize } from '@/store/workspace';
 import { LimitsGroup } from './LimitPanel';
 import { SignalLog } from './SignalLog';
 import { useAppliedChart } from './useSignals';
@@ -17,21 +16,31 @@ import { useAppliedChart } from './useSignals';
 
   What pauses the chart: any strategy edit, or a change to instrument, chart data,
   timeframe or period. One way to refresh: the outlined "Update chart" button.
+  Three sizes: minimized (just this bar), half (default), full (up to the top nav).
+  Full floats over the canvas, so the canvas and its camera stay as they were.
+
   Limits don't pause it — they filter signals already calculated.
 */
 
 export function BottomPanel() {
   const { candles, signals, applied } = useAppliedChart();
-  const { bottomTab, panelOpen, pendingChanges, chartStatus, togglePanel } = useWorkspace();
+  const { bottomTab, panelSize, pendingChanges, chartStatus, setPanelSize } = useWorkspace();
+  const panelOpen = panelSize !== 'min';
   const entry = useStrategy((s) => s.entry);
   const unfinished = useUnfinished();
   const paused = pendingChanges > 0 || chartStatus === 'error' || (!!unfinished && chartStatus !== 'updating');
   const caption = `${longLabel(applied.chartData, applied.instrument)} · ${applied.timeframe} · ${applied.period}`;
 
   return (
-    <section aria-label="Chart and signals" className="flex shrink-0 flex-col border-t border-border-divider bg-surface">
+    <>
+    {/* the space it takes from the canvas (full floats, so it takes no more than half) */}
+    <div aria-hidden="true" className={`shrink-0 transition-[height] duration-200 ease-out motion-reduce:transition-none ${panelOpen ? 'h-[calc(var(--spacing-bottompanel)+var(--spacing-bottombar))]' : 'h-bottombar'}`} />
+    <section
+      aria-label="Chart and signals"
+      className={`absolute inset-x-0 bottom-0 z-20 flex flex-col border-t border-border-divider bg-surface transition-[height] duration-200 ease-out motion-reduce:transition-none ${HEIGHT[panelSize]}`}
+    >
       {panelOpen && (
-        <div className="relative h-bottompanel px-4 pt-3">
+        <div className="relative min-h-0 grow px-4 pt-2.5">
           <div className={`flex h-full flex-col transition-opacity ${paused || chartStatus === 'updating' ? 'opacity-45' : ''}`}>
             {bottomTab === 'chart' ? (
               <>
@@ -45,8 +54,8 @@ export function BottomPanel() {
             )}
           </div>
           {paused && chartStatus !== 'updating' && (
-            <span className="absolute top-12 left-1/2 -translate-x-1/2 rounded-control border border-border-control bg-surface px-3 py-1.5 text-label font-medium text-text-secondary shadow-segment">
-              Showing your last update{pendingChanges > 0 && ` · ${pendingChanges} change${pendingChanges > 1 ? 's' : ''} since`}
+            <span className="absolute top-1.5 left-1/2 -translate-x-1/2 rounded-chip border border-border-control bg-surface px-2.5 py-1 whitespace-nowrap text-label font-medium text-text-secondary shadow-segment">
+              Showing your last update{pendingChanges > 0 && <span className="@max-[620px]:hidden">{` · ${pendingChanges} change${pendingChanges > 1 ? 's' : ''} since`}</span>}
             </span>
           )}
         </div>
@@ -65,23 +74,59 @@ export function BottomPanel() {
           </span>
         )}
         {entry === 'complete' && <LimitsGroup />}
-        <button
-          type="button"
-          aria-label={panelOpen ? 'Collapse chart' : 'Expand chart'}
-          onClick={togglePanel}
-          className={`${bar.icon} border border-border-control bg-surface hover:bg-surface-hover`}
-        >
-          {panelOpen ? <CollapseIcon size={14} /> : <ExpandIcon size={14} />}
-        </button>
+        <SizeSwitch size={panelSize} onPick={setPanelSize} />
       </div>
     </section>
+    </>
+  );
+}
+
+const HEIGHT: Record<PanelSize, string> = {
+  min: 'h-bottombar',
+  half: 'h-[calc(var(--spacing-bottompanel)+var(--spacing-bottombar))]',
+  // +1px: its top line sits on the top nav's line, so there's only one
+  full: 'h-[calc(100%-var(--spacing-topbar)+1px)]',
+};
+
+const SIZES: { size: PanelSize; label: string; y: number }[] = [
+  { size: 'min', label: 'Minimize', y: 9.2 },
+  { size: 'half', label: 'Half height', y: 6.2 },
+  { size: 'full', label: 'Full height', y: 3.4 },
+];
+
+/** Minimize · half · full. Each icon is a small window, filled as much as the panel fills the screen. */
+function SizeSwitch({ size, onPick }: { size: PanelSize; onPick: (s: PanelSize) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Panel size" className={`${bar.track} shrink-0`}>
+      {SIZES.map((o) => {
+        const on = o.size === size;
+        return (
+          <button
+            key={o.size}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={o.label}
+            title={o.label}
+            onClick={() => onPick(o.size)}
+            className={`${bar.tab} w-6 justify-center ${on ? 'bg-surface text-text-primary shadow-segment' : 'text-text-tertiary hover:text-text-primary'}`}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <rect x="1.6" y="1.6" width="10.8" height="10.8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.2" />
+              <rect x="3.4" y={o.y} width="7.2" height={10.6 - o.y} rx="0.5" fill="currentColor" />
+            </svg>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
 /** Chart tab + Signals tab (carries the counts). */
 function Tabs() {
   const { signals, hasStrategy, noSignals, applied } = useAppliedChart();
-  const { bottomTab, setBottomTab, panelOpen, pendingChanges, chartStatus, previousCounts } = useWorkspace();
+  const { bottomTab, setBottomTab, panelSize, pendingChanges, chartStatus, previousCounts } = useWorkspace();
+  const panelOpen = panelSize !== 'min';
   const paused = pendingChanges > 0;
   const updating = chartStatus === 'updating';
   const tabCls = (on: boolean) =>
@@ -173,7 +218,7 @@ function UpdateChart() {
       onClick={() => updateChart(counts)}
       className={`${bar.button} ${bar.outlined}`}
     >
-      Update chart
+      <span>Update<span className="@max-[620px]:hidden"> chart</span></span>
       <span className="rounded-tag bg-brand-tint px-1.5 text-[11px] font-semibold">
         {pendingChanges}<span className="@max-[820px]:hidden"> change{pendingChanges > 1 ? 's' : ''}</span>
       </span>

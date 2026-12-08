@@ -9,6 +9,7 @@ import { TradePopup } from '@/features/trade/TradePopup';
 import { useLibrary } from '@/store/library';
 import { TopNav } from '@/features/top-nav/TopNav';
 import { useStrategy } from '@/store/strategy';
+import { useWorkspace } from '@/store/workspace';
 
 /**
  * The workspace.
@@ -21,6 +22,7 @@ export function Workspace() {
   const mode = useStrategy((s) => s.mode);
   const toast = useStrategy((s) => s.toast);
   const panel = useLibrary((s) => s.mode);
+  const chartFull = useWorkspace((s) => s.panelSize === 'full');
 
   return (
     <div className="relative flex h-full min-w-[1280px] overflow-hidden bg-surface">
@@ -28,12 +30,15 @@ export function Workspace() {
       {panel === 'pinned' && <StrategiesPanel variant="pinned" />}
       {panel === 'peek' && <PeekPanel />}
       {/* @container: the top nav shortens its labels by the builder's own width (e.g. when My Strategies is pinned) */}
-      <main className="@container flex min-w-0 grow flex-col border-r border-border-divider">
+      <main className="@container relative flex min-w-0 grow flex-col border-r border-border-divider">
         <TopNav />
         {mode === 'build' ? (
           <>
-            <ContextBar />
-            <StrategyCanvas />
+            {/* at full size the chart panel covers these, so the keyboard skips them too */}
+            <div className="contents" inert={chartFull}>
+              <ContextBar />
+              <StrategyCanvas />
+            </div>
             <BottomPanel />
           </>
         ) : (

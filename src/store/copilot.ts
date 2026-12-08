@@ -537,7 +537,7 @@ export const useCopilot = create<CopilotState>((set, get) => {
     checkOnChart: () => {
       useStrategy.setState({ mode: 'build' });
       const w = useWorkspace.getState();
-      w.set({ panelOpen: true, bottomTab: 'chart' });
+      w.setBottomTab('chart');
       if (w.pendingChanges > 0 || w.chartStatus === 'error') w.updateChart(countsNow());
     },
     runBacktest: () => {
