@@ -8,7 +8,8 @@ import type { Joinable } from './ConditionBlock';
 
 /*
   How blocks hang together (COMPONENTS.md §6–7, atoms-2 §5–6).
-    Rows     — a plain stack, no connecting lines (decided 8 Dec)
+    Rows     — a stack of blocks. In a section thin lines join them: dot → logic word → every block → + (decided 8 Dec).
+                 Inside a group there are no lines; the dashed box already holds them together.
     LogicGroup — dashed box, ONE node (All of / Any of / None of) on its top edge.
                  Hover/selected: ☐ + node top-left, ⋯ + ⋮⋮ top-right.
                  Logic menu open: only the node is selected; the box stays neutral.
@@ -18,15 +19,26 @@ import type { Joinable } from './ConditionBlock';
 
 /* ── Rows ──────────────────────────────────────────────────────── */
 
-export function Rows({ children, insertAt }: { children: ReactNode; /** blue insert line before this row (drag) */ insertAt?: number }) {
+const LINE = 'pointer-events-none absolute bg-line-connector';
+/** Where a line meets its row: the middle of a block's first line, or the middle of a group's box. */
+const MEETS = '[--mid:20px] has-[[data-logic-group]]:[--mid:calc(50%+6px)]';
+
+export function Rows({ children, insertAt, joined = false }: { children: ReactNode; /** blue insert line before this row (drag) */ insertAt?: number; /** a thin line to every row, joined by one upright line when there are several */ joined?: boolean }) {
   const rows = Children.toArray(children);
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={`flex flex-col gap-2.5 ${joined ? 'pl-4' : ''}`}>
       {rows.map((row, i) => (
-        // data-flip: rows glide to their new place when the tree changes (smart animate)
-        <div key={isValidElement(row) ? row.key : i} data-flip={isValidElement(row) && row.key ? String(row.key).replace(/^\.\$/, '') : undefined} className="relative">
+        <div key={isValidElement(row) ? row.key : i} className={`relative ${MEETS}`}>
+          {joined && <span aria-hidden="true" className={`${LINE} top-(--mid) -left-4 h-px w-4`} />}
+          {joined && rows.length > 1 && (
+            <span
+              aria-hidden="true"
+              className={`${LINE} -left-4 w-px ${i === 0 ? 'top-(--mid)' : 'top-0'} ${i === rows.length - 1 ? 'bottom-[calc(100%-var(--mid)-1px)]' : '-bottom-2.5'}`}
+            />
+          )}
           {insertAt === i && <span aria-hidden="true" className="absolute -top-[6px] left-0 h-[2px] w-[260px] rounded-full bg-brand" />}
-          {row}
+          {/* data-flip: rows glide to their new place when the tree changes (smart animate); the lines stay put */}
+          <div data-flip={isValidElement(row) && row.key ? String(row.key).replace(/^\.\$/, '') : undefined} className="relative">{row}</div>
         </div>
       ))}
       {insertAt === rows.length && <span aria-hidden="true" className="h-[2px] w-full max-w-[260px] rounded-full bg-brand" />}
@@ -86,6 +98,7 @@ export function LogicGroup({
     <div className={`inline-flex flex-col gap-1.5 ${joinable === 'cantJoin' ? 'opacity-50' : ''}`} title={joinable === 'cantJoin' ? cantJoinReason : undefined}>
       <div
         data-node-id={nodeId}
+        data-logic-group
         role="group"
         aria-label={`${word} group`}
         tabIndex={0}
@@ -167,9 +180,20 @@ export function SectionShell({ side, word = 'All of', children, selected = false
         <h3 className="m-0 text-title font-semibold">{title}</h3>
       </div>
       {rows.length > 0 && (
-        <div className="flex flex-col items-start gap-2.5">
-          {rows.length >= 2 && (logicSlot ?? <FieldAtom kind="logic" label={word} />)}
-          <Rows insertAt={insertAt}>{rows}</Rows>
+        <div className="flex flex-col items-start">
+          <span aria-hidden="true" className="size-[11px] rounded-full border border-line-node bg-surface" />
+          <div className={`relative ml-[5px] flex items-center pt-2 ${editor ? 'pb-4' : ''}`}>
+            <span aria-hidden="true" className={`${LINE} inset-y-0 left-0 w-px`} />
+            {rows.length >= 2 && (
+              <>
+                <span aria-hidden="true" className="h-px w-4 shrink-0 bg-line-connector" />
+                <div data-flip={`logic-${side}`} className="relative shrink-0">{logicSlot ?? <FieldAtom kind="logic" label={word} />}</div>
+                <span aria-hidden="true" className="h-px w-3.5 shrink-0 bg-line-connector" />
+              </>
+            )}
+            <Rows joined insertAt={insertAt}>{rows}</Rows>
+          </div>
+          {editor && <span className="-ml-[5px]"><AddButton label={`Add ${title.toLowerCase()} condition`} onClick={onAdd} /></span>}
         </div>
       )}
       {drop === 'valid' && (
@@ -177,13 +201,9 @@ export function SectionShell({ side, word = 'All of', children, selected = false
           Drop here to add it to {title}
         </div>
       )}
-      {editor && (
+      {editor && !rows.length && (
         <div className="flex">
-          {rows.length > 0 ? (
-            <AddButton label={`Add ${title.toLowerCase()} condition`} onClick={onAdd} />
-          ) : (
-            <KitButton variant="outlined" onClick={onAdd}>+ Add {title} Condition</KitButton>
-          )}
+          <KitButton variant="outlined" onClick={onAdd}>+ Add {title} Condition</KitButton>
         </div>
       )}
     </section>

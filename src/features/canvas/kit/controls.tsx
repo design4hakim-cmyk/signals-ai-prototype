@@ -74,15 +74,28 @@ export function Checkbox({
   );
 }
 
-/* ── The + under the conditions (outlined blue, same family as "+ Add Entry Condition") ── */
+/* ── The + that ends a section's line. Round like the dot that starts it; the click area is bigger than it looks. ── */
 
 export function AddButton({ force, disabled = false, label, onClick }: { force?: Force; disabled?: boolean; label: string; onClick?: () => void }) {
+  const { state, props } = useButtonState(force, disabled);
+  const look = disabled
+    ? 'border-disabled-border bg-disabled-bg text-text-disabled cursor-not-allowed'
+    : `border-brand text-brand ${state.inter === 'pressed' ? 'bg-brand-pressed-tint' : state.inter === 'hover' ? 'bg-brand-tint' : 'bg-surface'}`;
   return (
-    <KitButton variant="outlined" force={force} disabled={disabled} aria-label={label} title={label} onClick={onClick} className="w-[30px] !px-0">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      {...props}
+      onClick={onClick}
+      style={{ boxShadow: ringFor(!!state.focused) }}
+      className={`relative flex size-[21px] shrink-0 items-center justify-center rounded-full border outline-none transition-colors before:absolute before:-inset-1.5 ${look}`}
+    >
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
         <path d="M12 5v14M5 12h14" />
       </svg>
-    </KitButton>
+    </button>
   );
 }
 

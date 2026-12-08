@@ -49,7 +49,9 @@ export function FieldAtom({ kind, semantic = 'normal', label, detail, open = fal
   const ring = editorRing(readonly ? { focused: state.focused } : state, mode, disabled);
   const own =
     semantic === 'normal'
-      ? isConnector(kind)
+      ? kind === 'logic'
+        ? 'bg-surface border-border-control text-text-primary' // sits on the connecting line
+        : isConnector(kind)
         ? 'bg-surface-selected border-surface-selected text-text-primary'
         : 'bg-transparent border-transparent text-text-primary'
       : LOOK[semantic];

@@ -32,7 +32,7 @@ Canvas artifact **"Signals AI · All flows"**: https://claude.ai/artifact/6vqCnc
 - **Brand blue `#0782DA`.** Violet is reserved for **Copilot provenance only** (✦ badge + violet on things Copilot added or changed), never for hover, focus or decoration (decided 2 Nov after the design-system review; this replaces the earlier "no purple" rule). `--color-ai-*` in `tokens.css` is the violet set.
 - **One filled-blue button on screen at a time.** Secondary = outlined blue. Navigation = segmented control (never filled blue).
 - BUY = green, SELL = red. Used only on numbers, markers and position chips.
-- **Softly sharp corners** (decided 8 Dec): tags 4 · chips and small buttons 5 · larger buttons and inputs 6 · blocks 8 · cards 10 · dialogs 12, all from `--radius-*` in `tokens.css`. No pill buttons or pill chips; only dots, radios and switches stay round. This replaces the radii written in the design kits.
+- **Softly sharp corners** (decided 8 Dec): tags 4 · chips and small buttons 5 · larger buttons and inputs 6 · blocks 8 · cards 10 · dialogs 12, all from `--radius-*` in `tokens.css`. No pill buttons or pill chips; only dots, radios, switches and the + that ends a canvas connector stay round. This replaces the radii written in the design kits.
 - Plain language in UI copy. Same components everywhere.
 - **Bars match the Copilot panel** (decided 8 Dec): top nav, context bar and bottom bar use one scale from `components/ui/barControl.ts` (28px controls, 12.5 text, 16px secondary-grey icons). Never write a size in a bar. This replaces the sizes on the `TopNav-Components` and `K12` sheets.
 - Indian markets: NSE hours Mon–Fri 09:15–15:30 IST; ₹ with Indian grouping (`toLocaleString('en-IN')`). BTCUSD trades 24/7.
@@ -74,8 +74,9 @@ src/
 - Editing a setup outdates only that tab; a change on Build outdates every setup that ran.
 - Run status and saved status never share a button (Run lives in the tab row, Save/Update setup in the header).
 - Chart / signal log panel has three sizes (decided 8 Dec): minimized (just the bar), half (default, 240px), full (floats over the canvas up to the top nav). `panelSize` in `store/workspace.ts`.
-- Quiet canvas (decided 8 Dec, replaces the canvas kit where they differ): Entry / Exit are just a title, the logic word (2+ conditions) and the blocks. No sub-text, no “Check on candle close” row (timing is changed in Pine Script), no connecting lines. No hint text on an empty canvas. The section's ⋮⋮ shows on hover and turns blue when selected; no ring around a whole section. Add buttons are outlined blue, never filled.
+- Quiet canvas (decided 8 Dec, replaces the canvas kit where they differ): Entry / Exit are just a title, the logic word (2+ conditions) and the blocks. No sub-text, no “Check on candle close” row (timing is changed in Pine Script). No hint text on an empty canvas. Thin grey connectors join each section (added back later on 8 Dec from Hakim's reference): dot → logic word → every block → small round +. One condition gets one short line; no lines inside a group or in an empty section. The section's ⋮⋮ shows on hover and turns blue when selected; no ring around a whole section. Add buttons are outlined blue, never filled.
 - Nothing on the canvas moves on hover (decided 8 Dec): a block never changes width; its ☐ ⋯ ⋮⋮ float outside it, and + − × ÷ is in ⋯ ("Maths on EMA"). Exit always keeps one safe distance (`SAFE_GAP`) from the widest Entry block and glides only when the strategy really changes.
+- Chart signals are an arrow + a small Entry / Exit chip (`features/chart/signalMarks.ts`). When zoomed out too far, chips that would overlap hide; arrows stay.
 - Perpetual Future is crypto-only (disabled for indices with "Only for crypto").
 - Mock data is seeded: same inputs → same chart and results.
 - No Scenarios switcher (Hakim removed it on 3 Nov): every state must be reachable by clicking through the real flow. Storybook shows component states.
