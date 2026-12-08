@@ -71,7 +71,7 @@ function CustomBlock({ cond }: { cond: Condition }) {
       handleSlot={<span {...attributes} {...listeners}><DragHandle dragging={isDragging} /></span>}
     >
       <button type="button" onClick={open} className="flex items-center gap-1.5 text-left outline-none" title="Open in the Pine Script editor">
-        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-[6px] bg-surface-selected font-mono text-label font-semibold text-text-secondary">&lt;/&gt;</span>
+        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-chip bg-surface-selected font-mono text-label font-semibold text-text-secondary">&lt;/&gt;</span>
         <span className="px-1 text-chip text-text-primary">{cond.custom!.text}</span>
       </button>
       <button type="button" onClick={open} className="rounded-chip px-1.5 text-label font-medium text-brand hover:bg-brand-tint">
@@ -197,7 +197,7 @@ function OperandField({ cond, which, mine, editing }: { cond: Condition; which: 
       )}
       <Popover floating open={mine === math} onClose={closeEditor} trigger={
         o.math ? (
-          <button type="button" onClick={() => toggle(math)} title="Edit maths" className="rounded-[5px]">
+          <button type="button" onClick={() => toggle(math)} title="Edit maths" className="rounded-tag">
             <MathChip>{mathLabel(o.math)}</MathChip>
           </button>
         ) : editing || mine === math ? (

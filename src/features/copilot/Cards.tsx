@@ -111,7 +111,7 @@ function Understood({ entry, exit, logic = 'ALL OF', children }: { entry: Condit
  */
 const RecordContext = createContext<string | null>(null);
 const DateChip = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-[5px] bg-surface-selected px-1.5 text-[11px] font-medium text-text-secondary">{children}</span>
+  <span className="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-tag bg-surface-selected px-1.5 text-[11px] font-medium text-text-secondary">{children}</span>
 );
 
 function Shell({ icon, title, sub, badge, error, children, footer }: { icon: ReactNode; title: ReactNode; sub?: ReactNode; badge?: ReactNode; error?: boolean; children?: ReactNode; footer?: ReactNode }) {
@@ -157,7 +157,7 @@ function Proof({ entries, exits, beforeEntries, note }: { entries: number; exits
   // a record keeps what it did, not the live numbers
   if (useContext(RecordContext)) return null;
   return (
-    <div className="mx-3 mt-1.5 mb-3 flex animate-fade-in items-center gap-2.5 rounded-lg bg-surface-hover px-3 py-2.5">
+    <div className="mx-3 mt-1.5 mb-3 flex animate-fade-in items-center gap-2.5 rounded-block bg-surface-hover px-3 py-2.5">
       <div className="flex flex-1 flex-col gap-0.5">
         <span className="text-[11px] text-text-tertiary">Signals in the last {period}</span>
         <SignalCounts entries={entries} exits={exits} beforeEntries={beforeEntries} />
@@ -170,12 +170,12 @@ function Proof({ entries, exits, beforeEntries, note }: { entries: number; exits
 
 /** A grey strip inside a card: the review impact, what a failure kept. */
 const Strip = ({ children, className = 'mt-1 mb-2.5' }: { children: ReactNode; className?: string }) => (
-  <div className={`mx-3 flex items-center gap-2 rounded-lg bg-surface-hover px-2.5 py-2 text-chip text-text-secondary tabular-nums ${className}`}>{children}</div>
+  <div className={`mx-3 flex items-center gap-2 rounded-block bg-surface-hover px-2.5 py-2 text-chip text-text-secondary tabular-nums ${className}`}>{children}</div>
 );
 
 /** The question box (grey inset with answer options). */
 const Question = ({ title, children }: { title: string; children: ReactNode }) => useContext(RecordContext) ? null : (
-  <div className="mx-3 mt-1 mb-3 flex animate-fade-in flex-col gap-2 rounded-[10px] bg-surface-hover p-3">
+  <div className="mx-3 mt-1 mb-3 flex animate-fade-in flex-col gap-2 rounded-block bg-surface-hover p-3">
     <span className="text-body font-medium text-text-primary">{title}</span>
     {children}
   </div>

@@ -15,7 +15,7 @@ export const IndexIcons: StoryObj = {
     <Board title="Index icon" note="Letter tiles for now; the logo slot takes the instrument's own logo (AlgoTest icon set) when the data has one.">
       <Wrap>
         <Tile label="Logo slot · 30 × 30">
-          <span className="flex size-[30px] items-center justify-center rounded-[7px] border border-dashed border-border-strong text-[8px] text-text-subtle">LOGO</span>
+          <span className="flex size-[30px] items-center justify-center rounded-chip border border-dashed border-border-strong text-[8px] text-text-subtle">LOGO</span>
         </Tile>
         {['NIFTY', 'SENSEX', 'ETH', 'BTC', 'GROWW', 'ASIANPAINT', 'FINNIFTY'].map((s) => (
           <Tile key={s} label={`${s} · ${s === 'FINNIFTY' ? 'no tint yet' : 'fallback'}`}><IndexIcon symbol={s} /></Tile>

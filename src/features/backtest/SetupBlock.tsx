@@ -302,7 +302,7 @@ function Header({ setup }: { setup: Setup }) {
       {/* chips scroll sideways, never cut */}
       <div aria-label="Setup details" className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-6">
         {chips.map((c) => (
-          <span key={c} className="flex h-6 shrink-0 items-center rounded-[5px] bg-chip-neutral px-2 text-hint whitespace-nowrap text-text-secondary">
+          <span key={c} className="flex h-6 shrink-0 items-center rounded-tag bg-chip-neutral px-2 text-hint whitespace-nowrap text-text-secondary">
             {c}
           </span>
         ))}

@@ -61,7 +61,7 @@ export function Checkbox({
         onChange?.(!checked);
       }}
       style={{ boxShadow: ringFor(!!state.focused) }}
-      className={`flex size-4 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] outline-none transition-colors disabled:cursor-not-allowed ${look}`}
+      className={`flex size-4 shrink-0 items-center justify-center rounded-tag border-[1.5px] outline-none transition-colors disabled:cursor-not-allowed ${look}`}
     >
       {indeterminate ? (
         <span className="h-[2px] w-2 rounded-full bg-current" />
@@ -146,7 +146,7 @@ export function DragHandle({ force, dragging = false, disabled = false, label = 
       aria-disabled={disabled}
       {...props}
       style={{ boxShadow: ringFor(!!state.focused) }}
-      className={`flex h-6 w-4 shrink-0 items-center justify-center rounded-[4px] outline-none transition-colors ${look}`}
+      className={`flex h-6 w-4 shrink-0 items-center justify-center rounded-tag outline-none transition-colors ${look}`}
     >
       <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true">
         {[2, 6, 10].flatMap((y) => [2, 6].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="currentColor" />))}
@@ -218,7 +218,7 @@ export function KitButton({
 
 /** ✦ on things Copilot added or changed. Violet = provenance only. */
 export const CopilotBadge = () => (
-  <span aria-label="Added by Copilot" className="flex size-3.5 items-center justify-center rounded-[4px] border border-copilot-soft bg-copilot-bg text-[8px] leading-none text-copilot">
+  <span aria-label="Added by Copilot" className="flex size-3.5 items-center justify-center rounded-tag border border-copilot-soft bg-copilot-bg text-[8px] leading-none text-copilot">
     ✦
   </span>
 );

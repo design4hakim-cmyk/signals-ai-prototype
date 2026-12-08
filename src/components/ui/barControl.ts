@@ -1,6 +1,6 @@
 /*
   One scale for the bars around the canvas (top nav, context bar, bottom bar), taken from the
-  Copilot panel so the whole frame reads as one product: 28px controls · 6px corners ·
+  Copilot panel so the whole frame reads as one product: 28px controls · the shared sharp corners (tokens.css) ·
   12.5 text (medium) · tertiary labels · 16px icons in secondary grey · our own focus ring.
   Use these instead of writing sizes in a bar.
 */
@@ -16,12 +16,12 @@ export const bar = {
   icon: `flex size-control-xs shrink-0 items-center justify-center rounded-chip text-text-secondary ${focus}`,
   /** grey track with a white pill on the chosen tab */
   track: 'flex h-control-xs rounded-segment-item bg-surface-selected p-0.5',
-  tab: `flex h-6 items-center gap-1.5 rounded-[5px] text-chip font-medium whitespace-nowrap ${focus}`,
+  tab: `flex h-6 items-center gap-1.5 rounded-tag text-chip font-medium whitespace-nowrap ${focus}`,
   /** bordered group: 26px cells inside a 1px edge = 28px */
   group: 'flex items-center rounded-chip border bg-surface',
   cell: `flex h-[26px] items-center gap-1.5 px-2.5 text-chip whitespace-nowrap ${inset}`,
-  cellFirst: 'rounded-l-[5px]',
-  cellLast: 'rounded-r-[5px]',
+  cellFirst: 'rounded-l-tag',
+  cellLast: 'rounded-r-tag',
   label: 'text-chip text-text-tertiary',
   value: 'font-medium text-text-primary',
 };

@@ -66,7 +66,7 @@ export function TopNav() {
         <NameField />
 
         {showDraft && st.saveStatus !== 'naming' && (
-          <span className="shrink-0 rounded-[5px] bg-chip-neutral px-2 py-0.5 text-hint font-semibold text-text-secondary">Draft</span>
+          <span className="shrink-0 rounded-tag bg-chip-neutral px-2 py-0.5 text-hint font-semibold text-text-secondary">Draft</span>
         )}
 
         {/* Save / Update slot: its presence IS the save status */}

@@ -170,7 +170,7 @@ export function CopilotPanel() {
                   <UserBubble>{m.text}</UserBubble>
                 ) : m.kind === 'live' ? (
                   // the strategy moved on since this chat
-                  <div className="flex gap-2 rounded-[10px] bg-surface-hover px-3 py-2.5 text-chip leading-[18px] text-text-primary">
+                  <div className="flex gap-2 rounded-block bg-surface-hover px-3 py-2.5 text-chip leading-[18px] text-text-primary">
                     <span className="pt-0.5"><Spark size={12} /></span>
                     <span>{m.text}</span>
                   </div>
@@ -264,7 +264,7 @@ export function CopilotPanel() {
                 aria-label="Send"
                 disabled={!canSend}
                 onClick={submit}
-                className={`flex size-control-sm items-center justify-center rounded-pill transition-colors ${canSend ? 'bg-brand text-text-on-brand' : 'bg-surface-disabled text-text-subtle'}`}
+                className={`flex size-control-sm items-center justify-center rounded-chip transition-colors ${canSend ? 'bg-brand text-text-on-brand' : 'bg-surface-disabled text-text-subtle'}`}
               >
                 <ArrowIcon />
               </button>
@@ -297,7 +297,7 @@ function BacktestReady({ name, onAsk }: { name: string; onAsk: (q: string) => vo
       </section>
       <div className="flex flex-wrap gap-2">
         {take.chips.map((c) => (
-          <button key={c} type="button" onClick={() => onAsk(c)} className="h-7 rounded-pill border border-border-control bg-surface px-3 text-label hover:border-border-strong hover:bg-surface-hover">
+          <button key={c} type="button" onClick={() => onAsk(c)} className="h-7 rounded-chip border border-border-control bg-surface px-3 text-label hover:border-border-strong hover:bg-surface-hover">
             {c}
           </button>
         ))}

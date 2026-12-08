@@ -103,7 +103,7 @@ function ChangePill({ now, before }: { now: number; before: number }) {
   const pct = ((now - before) / Math.abs(before || 1)) * 100;
   const better = now > before; // all three are "higher is better" (drawdown is negative)
   return (
-    <span className={`rounded-[4px] px-1.5 text-hint font-semibold ${better ? 'bg-buy-tint text-pnl-up' : 'bg-sell-tint text-pnl-down'}`}>
+    <span className={`rounded-tag px-1.5 text-hint font-semibold ${better ? 'bg-buy-tint text-pnl-up' : 'bg-sell-tint text-pnl-down'}`}>
       {pct > 0 ? '▲' : '▼'} {Math.abs(pct).toFixed(1)}%
     </span>
   );
@@ -144,9 +144,9 @@ export function HeadlineSkeleton() {
     <div className="grid grid-cols-6 gap-px overflow-hidden rounded-card border border-border-divider bg-border-divider">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="flex flex-col gap-2 bg-surface px-4 py-3.5">
-          <span className="block h-2.5 w-16 animate-pulse rounded bg-surface-selected" />
-          <span className="block h-5 w-24 animate-pulse rounded bg-surface-selected" />
-          <span className="block h-2 w-20 animate-pulse rounded bg-surface-hover" />
+          <span className="block h-2.5 w-16 animate-pulse rounded-tag bg-surface-selected" />
+          <span className="block h-5 w-24 animate-pulse rounded-tag bg-surface-selected" />
+          <span className="block h-2 w-20 animate-pulse rounded-tag bg-surface-hover" />
         </div>
       ))}
     </div>

@@ -90,7 +90,7 @@ function Tabs() {
     }`;
   const delta = (now: number, before?: number) =>
     chartStatus === 'updated' && before !== undefined && now !== before ? (
-      <span className="rounded-[4px] bg-surface-selected px-1 text-[11px] font-semibold text-text-secondary">
+      <span className="rounded-tag bg-surface-selected px-1 text-[11px] font-semibold text-text-secondary">
         {now > before ? '+' : '−'}
         {Math.abs(now - before)}
       </span>
@@ -174,7 +174,7 @@ function UpdateChart() {
       className={`${bar.button} ${bar.outlined}`}
     >
       Update chart
-      <span className="rounded-[4px] bg-brand-tint px-1.5 text-[11px] font-semibold">
+      <span className="rounded-tag bg-brand-tint px-1.5 text-[11px] font-semibold">
         {pendingChanges}<span className="@max-[820px]:hidden"> change{pendingChanges > 1 ? 's' : ''}</span>
       </span>
     </button>

@@ -81,7 +81,7 @@ export function FieldAtom({ kind, semantic = 'normal', label, detail, open = fal
                   onDetailClick();
                 }
               }}
-              className="rounded-[4px] font-normal text-text-subtle outline-none hover:text-text-secondary hover:underline focus-visible:underline"
+              className="rounded-tag font-normal text-text-subtle outline-none hover:text-text-secondary hover:underline focus-visible:underline"
             >
               {detail}
             </span>
@@ -113,7 +113,7 @@ export function FieldAtom({ kind, semantic = 'normal', label, detail, open = fal
 
 /** "× 1.5" — a set arithmetic step, shown as a value on the operand. */
 export const MathChip = ({ children }: { children: ReactNode }) => (
-  <span className="rounded-[5px] bg-brand-tint px-1.5 py-0.5 text-label font-semibold text-brand-text">{children}</span>
+  <span className="rounded-tag bg-brand-tint px-1.5 py-0.5 text-label font-semibold text-brand-text">{children}</span>
 );
 
 /* ── Text input (inside popovers) ──────────────────────────────── */

@@ -62,7 +62,7 @@ function ChatRow({ chat, current, other, onPick }: { chat: Chat; current: boolea
         open={menu}
         onClose={() => setMenu(false)}
         trigger={
-          <button type="button" aria-label="Chat actions" onClick={() => setMenu((m) => !m)} className={`size-6 shrink-0 items-center justify-center rounded-[5px] text-text-secondary hover:bg-row-pressed ${menu ? 'flex bg-row-pressed' : 'hidden group-hover/row:flex'}`}>
+          <button type="button" aria-label="Chat actions" onClick={() => setMenu((m) => !m)} className={`size-6 shrink-0 items-center justify-center rounded-tag text-text-secondary hover:bg-row-pressed ${menu ? 'flex bg-row-pressed' : 'hidden group-hover/row:flex'}`}>
             ⋯
           </button>
         }

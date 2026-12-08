@@ -248,7 +248,7 @@ function CodeOnlyCard() {
   return (
     <div className="absolute top-16 left-1/2 flex w-[420px] -translate-x-1/2 flex-col overflow-hidden rounded-card border border-border-control bg-surface shadow-surface">
       <div className="flex items-center gap-2 px-3 py-2.5 text-body font-semibold">
-        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-[6px] bg-surface-selected font-mono text-label font-semibold text-text-secondary">&lt;/&gt;</span>
+        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-chip bg-surface-selected font-mono text-label font-semibold text-text-secondary">&lt;/&gt;</span>
         <span className="flex-1">Runs from Pine Script</span>
         <FitBadge kind="code" />
       </div>

@@ -57,7 +57,7 @@ function Words({ text }: { text: string }) {
   return (
     <>
       {text.split(/(`[^`]+`)/).map((p, i) =>
-        p.startsWith('`') ? <code key={i} className="rounded-[4px] bg-surface-selected px-1 py-px font-mono text-[11.5px]">{p.slice(1, -1)}</code> : <span key={i}>{p}</span>,
+        p.startsWith('`') ? <code key={i} className="rounded-tag bg-surface-selected px-1 py-px font-mono text-[11.5px]">{p.slice(1, -1)}</code> : <span key={i}>{p}</span>,
       )}
     </>
   );
@@ -69,7 +69,7 @@ const Spinner = ({ light }: { light?: boolean }) => (
 
 function ProblemTag({ kind }: { kind: Problem['kind'] }) {
   const red = kind === 'typo' || kind === 'garbled' || kind === 'bracket';
-  return <span className={`whitespace-nowrap rounded-[4px] px-1.5 py-px text-[11px] font-medium ${red ? 'bg-error-bg text-error' : 'bg-warn-tint text-warn-text'}`}>{TAG[kind]}</span>;
+  return <span className={`whitespace-nowrap rounded-tag px-1.5 py-px text-[11px] font-medium ${red ? 'bg-error-bg text-error' : 'bg-warn-tint text-warn-text'}`}>{TAG[kind]}</span>;
 }
 
 function Diff({ minus, plus }: { minus: string; plus: string }) {
@@ -82,7 +82,7 @@ function Diff({ minus, plus }: { minus: string; plus: string }) {
 }
 
 const Kbd = ({ children }: { children: ReactNode }) => (
-  <span className="rounded-[4px] border border-border-control bg-surface px-[5px] py-px font-mono text-[10.5px] text-text-tertiary">{children}</span>
+  <span className="rounded-tag border border-border-control bg-surface px-[5px] py-px font-mono text-[10.5px] text-text-tertiary">{children}</span>
 );
 
 /** A choice in a needs-you card: small buttons in a row; the one that matches the canvas starts picked. */
@@ -192,7 +192,7 @@ export function FixCard({ id, sheet }: { id: string; sheet?: boolean }) {
             key={o.label}
             type="button"
             onClick={() => setRadio(i)}
-            className={`flex gap-2.5 rounded-lg border bg-surface p-2.5 text-left outline-none focus-visible:shadow-focus-ring ${radio === i ? 'border-brand shadow-[0_0_0_1px_var(--color-brand)]' : 'border-border-chip hover:bg-surface-hover'}`}
+            className={`flex gap-2.5 rounded-block border bg-surface p-2.5 text-left outline-none focus-visible:shadow-focus-ring ${radio === i ? 'border-brand shadow-[0_0_0_1px_var(--color-brand)]' : 'border-border-chip hover:bg-surface-hover'}`}
           >
             <span className={`mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${radio === i ? 'border-brand' : 'border-code-radio-off'}`}>
               {radio === i && <span className="size-2 rounded-full bg-brand" />}
@@ -330,7 +330,7 @@ function OneByOne() {
   const p = s.problems[r.index];
   const rest = s.problems.slice(r.index + 1).filter((x) => x.fix).length;
   return (
-    <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2.5 rounded-t-[14px] border-t border-border-control bg-surface px-4 pt-2 pb-3 shadow-[0_-12px_32px_rgba(20,22,28,0.12)]">
+    <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2.5 rounded-t-dialog border-t border-border-control bg-surface px-4 pt-2 pb-3 shadow-[0_-12px_32px_rgba(20,22,28,0.12)]">
       <span className="mx-auto h-1 w-9 rounded-full bg-border-strong" aria-hidden="true" />
       <div className="flex items-center gap-1.5">
         <span className="flex-1 text-chip font-semibold">Problem {r.index + 1} of {s.problems.length}</span>
@@ -538,7 +538,7 @@ export function PineView() {
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {s.cardsOpen && s.problems.length >= 3 && !s.logOpen ? (
               <div className="flex items-center gap-2 text-label">
-                <span className="whitespace-nowrap rounded-[4px] bg-error-bg px-1.5 py-px text-[11px] font-medium text-error">{s.problems.length} errors</span>
+                <span className="whitespace-nowrap rounded-tag bg-error-bg px-1.5 py-px text-[11px] font-medium text-error">{s.problems.length} errors</span>
                 <span className="flex-1 text-text-tertiary">Compiler log collapsed</span>
                 <button type="button" onClick={() => usePine.setState({ logOpen: true })} className="font-medium text-brand">Show log</button>
               </div>
@@ -546,7 +546,7 @@ export function PineView() {
               (s.logOpen ? s.log : s.log.slice(-1)).map((l) => (
                 <div key={l.id} className="flex items-center gap-2 font-mono text-[11px] leading-[18px]">
                   {l.tag ? (
-                    <span className={`shrink-0 rounded-[4px] px-1.5 py-px ${l.tone === 'needs' ? 'bg-warn-tint text-warn-text' : 'bg-error-bg text-error'}`}>{l.tag}</span>
+                    <span className={`shrink-0 rounded-tag px-1.5 py-px ${l.tone === 'needs' ? 'bg-warn-tint text-warn-text' : 'bg-error-bg text-error'}`}>{l.tag}</span>
                   ) : (
                     <span className="shrink-0 text-text-disabled">{l.time}</span>
                   )}
@@ -605,7 +605,7 @@ export function PineView() {
 
       {/* Ask Copilot: the strategy's current chat, scoped to this script */}
       <div className="shrink-0 border-t border-border-divider px-3.5 pt-2.5 pb-3">
-        <div className="flex h-10 items-center gap-2 rounded-[10px] border border-border-control bg-surface pr-1.5 pl-3 focus-within:shadow-focus-ring">
+        <div className="flex h-10 items-center gap-2 rounded-block border border-border-control bg-surface pr-1.5 pl-3 focus-within:shadow-focus-ring">
           <Spark size={12} />
           {s.askChip && (
             <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-chip bg-surface-selected px-2 font-mono text-[11px] text-text-secondary">
@@ -628,7 +628,7 @@ export function PineView() {
             aria-label="Send to Copilot"
             disabled={!ask.trim()}
             onClick={submitAsk}
-            className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${!ask.trim() ? 'bg-surface-selected text-text-subtle' : runOn ? 'border border-brand bg-surface text-brand' : 'bg-brand text-text-on-brand'}`}
+            className={`flex size-7 shrink-0 items-center justify-center rounded-chip transition-colors ${!ask.trim() ? 'bg-surface-selected text-text-subtle' : runOn ? 'border border-brand bg-surface text-brand' : 'bg-brand text-text-on-brand'}`}
           >
             <Ico d={I.send} size={14} />
           </button>

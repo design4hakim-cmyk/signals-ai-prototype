@@ -35,7 +35,7 @@ export function CombinedPanel({ value, onChange }: { value: Combined; onChange: 
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange({ kind: 'combined', template: t, legs: templateLegs(t) })}
-                className={`h-[30px] rounded-pill border px-3 text-chip font-medium ${
+                className={`h-[30px] rounded-chip border px-3 text-chip font-medium ${
                   on ? 'border-brand bg-brand-tint text-brand-text' : 'border-border-chip bg-surface hover:bg-surface-hover'
                 }`}
               >

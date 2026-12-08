@@ -14,15 +14,15 @@ export const Spark = ({ size = 14 }: { size?: 12 | 13 | 14 | 16 }) => (
 
 /** Your message. Copilot never speaks in bubbles, only in cards. */
 export const UserBubble = ({ children }: { children: ReactNode }) => (
-  <div className="ml-auto max-w-[330px] rounded-[12px_12px_4px_12px] bg-surface-selected px-3 py-2.5 text-body">{children}</div>
+  <div className="ml-auto max-w-[330px] rounded-card rounded-br-[2px] bg-surface-selected px-3 py-2.5 text-body">{children}</div>
 );
 
 export const ValueChip = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex h-[22px] items-center whitespace-nowrap rounded-[5px] bg-surface-selected px-[7px] text-label font-medium text-text-primary">{children}</span>
+  <span className="inline-flex h-[22px] items-center whitespace-nowrap rounded-tag bg-surface-selected px-[7px] text-label font-medium text-text-primary">{children}</span>
 );
 
 export const ContextChip = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex h-6 items-center rounded-pill border border-border-control bg-surface px-[9px] text-hint text-text-secondary hover:border-brand-border">{children}</span>
+  <span className="inline-flex h-6 items-center rounded-chip border border-border-control bg-surface px-[9px] text-hint text-text-secondary hover:border-brand-border">{children}</span>
 );
 
 /** Something Copilot decided itself: dashed. Click to change it. */
@@ -32,7 +32,7 @@ export const AssumedChip = ({ children, onClick }: { children: ReactNode; onClic
     onClick={onClick}
     title="Copilot chose this. Click to change."
     // Plex, not mono: 10.5/400 and no letter-spacing, even inside a spaced-out section label
-    className="inline-flex h-5 items-center rounded-pill border border-dashed border-border-dashed bg-surface px-2 font-sans text-[10.5px] font-normal tracking-normal text-text-secondary hover:border-brand-border"
+    className="inline-flex h-5 items-center rounded-chip border border-dashed border-border-dashed bg-surface px-2 font-sans text-[10.5px] font-normal tracking-normal text-text-secondary hover:border-brand-border"
   >
     {children}
   </button>
@@ -68,7 +68,7 @@ export const FollowUpChip = ({ children, onClick }: { children: ReactNode; onCli
   <button
     type="button"
     onClick={onClick}
-    className="h-[30px] rounded-pill border border-border-chip bg-surface px-3 text-label outline-none hover:border-border-strong hover:bg-surface-hover active:bg-row-pressed focus-visible:shadow-focus-ring"
+    className="h-[30px] rounded-chip border border-border-chip bg-surface px-3 text-label outline-none hover:border-border-strong hover:bg-surface-hover active:bg-row-pressed focus-visible:shadow-focus-ring"
   >
     {children}
   </button>
@@ -107,7 +107,7 @@ export function SignalCounts({ entries, exits, beforeEntries }: { entries: numbe
 export function DiffMark({ kind }: { kind: 'added' | 'changed' | 'removed' }) {
   const m = { added: ['+', 'bg-buy-tint text-buy-text'], changed: ['~', 'bg-brand-pressed-tint text-brand'], removed: ['−', 'bg-error-bg text-error'] }[kind];
   return (
-    <span aria-label={kind[0].toUpperCase() + kind.slice(1)} className={`flex size-[18px] shrink-0 items-center justify-center rounded-[5px] text-body font-bold ${m[1]}`}>
+    <span aria-label={kind[0].toUpperCase() + kind.slice(1)} className={`flex size-[18px] shrink-0 items-center justify-center rounded-tag text-body font-bold ${m[1]}`}>
       {m[0]}
     </span>
   );
@@ -120,7 +120,7 @@ export function FitBadge({ kind }: { kind: 'fits' | 'custom' | 'code' }) {
     code: { text: 'Code only', cls: 'bg-surface-selected text-text-secondary', code: true },
   }[kind];
   return (
-    <span className={`inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] px-[7px] text-[11px] font-semibold ${m.cls}`}>
+    <span className={`inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-tag px-[7px] text-[11px] font-semibold ${m.cls}`}>
       {m.code && <CodeGlyph />} {m.text}
     </span>
   );

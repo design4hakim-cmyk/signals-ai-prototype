@@ -21,9 +21,9 @@ const TILE: Record<string, string> = {
 };
 
 export function IndexIcon({ symbol, logoUrl }: { symbol: string; logoUrl?: string }) {
-  if (logoUrl) return <img src={logoUrl} alt="" className="size-[30px] shrink-0 rounded-[7px] object-cover" />;
+  if (logoUrl) return <img src={logoUrl} alt="" className="size-[30px] shrink-0 rounded-chip object-cover" />;
   return (
-    <span aria-hidden="true" className={`flex size-[30px] shrink-0 items-center justify-center rounded-[7px] text-label font-bold ${TILE[symbol] ?? 'bg-chip-neutral text-text-secondary'}`}>
+    <span aria-hidden="true" className={`flex size-[30px] shrink-0 items-center justify-center rounded-chip text-label font-bold ${TILE[symbol] ?? 'bg-chip-neutral text-text-secondary'}`}>
       {symbol[0]}
     </span>
   );
@@ -36,13 +36,13 @@ export function RunningChips({ live, forwardTests }: { live: number; forwardTest
   return (
     <span className="flex flex-wrap gap-1.5">
       {live > 0 && (
-        <span title={`${live} live trade${live > 1 ? 's' : ''} running`} className="inline-flex h-[18px] items-center gap-1 rounded-[5px] bg-success-bg px-1.5 text-[11px] font-semibold text-success">
+        <span title={`${live} live trade${live > 1 ? 's' : ''} running`} className="inline-flex h-[18px] items-center gap-1 rounded-tag bg-success-bg px-1.5 text-[11px] font-semibold text-success">
           <span className="size-[5px] rounded-full bg-success" />
           {live} Live
         </span>
       )}
       {forwardTests > 0 && (
-        <span title={`${forwardTests} forward test${forwardTests > 1 ? 's' : ''} running`} className="inline-flex h-[18px] items-center rounded-[5px] bg-menu-current px-1.5 text-[11px] font-semibold text-brand-text">
+        <span title={`${forwardTests} forward test${forwardTests > 1 ? 's' : ''} running`} className="inline-flex h-[18px] items-center rounded-tag bg-menu-current px-1.5 text-[11px] font-semibold text-brand-text">
           {forwardTests} FT
         </span>
       )}
@@ -162,7 +162,7 @@ export function SearchField({ value, onChange, force, inputRef }: { value: strin
         className="min-w-0 grow bg-transparent text-body text-text-primary outline-none placeholder:text-text-subtle"
       />
       {value && (
-        <button type="button" aria-label="Clear search" onClick={() => onChange('')} className="flex size-5 items-center justify-center rounded-[4px] text-text-secondary hover:bg-surface-selected">
+        <button type="button" aria-label="Clear search" onClick={() => onChange('')} className="flex size-5 items-center justify-center rounded-tag text-text-secondary hover:bg-surface-selected">
           <CloseIcon size={13} />
         </button>
       )}

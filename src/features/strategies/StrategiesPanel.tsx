@@ -110,10 +110,10 @@ function Skeleton() {
     <div aria-label="Loading" className="flex animate-pulse flex-col gap-1 p-1">
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className="flex items-center gap-2.5 px-2 py-2.5">
-          <span className="size-[30px] rounded-[7px] bg-surface-selected" />
+          <span className="size-[30px] rounded-chip bg-surface-selected" />
           <span className="flex grow flex-col gap-1.5">
-            <span className="h-3 w-24 rounded bg-surface-selected" />
-            <span className="h-2.5 w-16 rounded bg-surface-hover" />
+            <span className="h-3 w-24 rounded-tag bg-surface-selected" />
+            <span className="h-2.5 w-16 rounded-tag bg-surface-hover" />
           </span>
         </div>
       ))}

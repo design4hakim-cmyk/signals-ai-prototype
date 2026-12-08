@@ -21,8 +21,8 @@ export function YearHeatmap({ view }: { view: ResultsView }) {
   const legend = (
     <span className="flex items-center gap-1.5 text-hint text-text-tertiary">
       Loss
-      {[...LOSS].reverse().map((c) => <span key={c} className={`h-2.5 w-3.5 rounded-[3px] ${c}`} />)}
-      {PROFIT.map((c) => <span key={c} className={`h-2.5 w-3.5 rounded-[3px] ${c}`} />)}
+      {[...LOSS].reverse().map((c) => <span key={c} className={`h-2.5 w-3.5 rounded-[2px] ${c}`} />)}
+      {PROFIT.map((c) => <span key={c} className={`h-2.5 w-3.5 rounded-[2px] ${c}`} />)}
       Profit
       <span className="ml-2">– no trades</span>
     </span>

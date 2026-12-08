@@ -23,7 +23,7 @@ export function RemembersPanel({ strategyId, name }: { strategyId: string; name:
           <li key={`${i}-${n}`} className="group/note flex items-start gap-2 rounded-chip px-2 py-1.5 hover:bg-surface-hover">
             <span aria-hidden="true" className="pt-0.5 text-text-subtle">•</span>
             <span className="grow text-label leading-[18px] text-text-primary">{n}</span>
-            <button type="button" aria-label={`Remove “${n}”`} onClick={() => removeNote(strategyId, i)} className="shrink-0 rounded-[4px] px-1 text-text-tertiary hover:bg-surface-selected hover:text-text-primary">✕</button>
+            <button type="button" aria-label={`Remove “${n}”`} onClick={() => removeNote(strategyId, i)} className="shrink-0 rounded-tag px-1 text-text-tertiary hover:bg-surface-selected hover:text-text-primary">✕</button>
           </li>
         ))}
         {!notes.length && !adding && <li className="px-2 py-1.5 text-label text-text-tertiary">Nothing yet. Copilot writes notes when a chat goes quiet.</li>}

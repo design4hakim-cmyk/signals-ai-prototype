@@ -182,10 +182,10 @@ function Legs({ trade }: { trade: Trade }) {
       <tbody>
         {trade.legs.map((l, i) => (
           <tr key={i} className="border-t border-border-subtle">
-            <td className="px-3 py-1.5"><span className="rounded-[4px] bg-chip-neutral px-1.5 py-0.5 text-[10.5px] font-semibold text-text-secondary">{l.type}</span></td>
+            <td className="px-3 py-1.5"><span className="rounded-tag bg-chip-neutral px-1.5 py-0.5 text-[10.5px] font-semibold text-text-secondary">{l.type}</span></td>
             <td className="px-3 py-1.5">{l.strike}</td>
             <td className="px-3 py-1.5">
-              <span className={`rounded-[4px] px-1.5 py-0.5 text-[10.5px] font-semibold ${l.side === 'Sell' ? 'bg-chip-sell-bg text-chip-sell-text' : 'bg-chip-buy-bg text-chip-buy-text'}`}>{l.side.toUpperCase()}</span>
+              <span className={`rounded-tag px-1.5 py-0.5 text-[10.5px] font-semibold ${l.side === 'Sell' ? 'bg-chip-sell-bg text-chip-sell-text' : 'bg-chip-buy-bg text-chip-buy-text'}`}>{l.side.toUpperCase()}</span>
             </td>
             <td className="px-3 py-1.5">{l.qty}</td>
             <td className="px-3 py-1.5">{l.entryPrice.toFixed(2)}</td>
