@@ -87,10 +87,9 @@ function ContextRow() {
 
 /** Entry rows, then the exit (or the slot for its question). */
 function Understood({ entry, exit, logic = 'ALL OF', children }: { entry: Condition[]; exit?: Condition | null; logic?: string; children?: ReactNode }) {
-  const openEditor = useCanvas((s) => s.openEditor);
   return (
     <>
-      <Section>ENTRY <AssumedChip onClick={() => openEditor('timing:entry', 'more')}>On candle close</AssumedChip></Section>
+      <Section>ENTRY <AssumedChip>On candle close</AssumedChip></Section>
       {entry.map((c, i) => <Row key={c.id} c={c} joiner={i ? logic : undefined} />)}
       {exit !== undefined && (
         <>

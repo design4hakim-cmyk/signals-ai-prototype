@@ -1,6 +1,6 @@
 import { Children, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import { FieldAtom } from './atoms';
-import { Checkbox, DragHandle, KitButton, Message, MoreButton, RailAddButton } from './controls';
+import { Checkbox, DragHandle, KitButton, Message, MoreButton, AddButton } from './controls';
 import { DRAG_TILT, dropStyle, editorRing, type DropState, type EditorState } from './editorRing';
 import type { LogicWord } from './data';
 import { useEditorMode, useEditorState } from './useEditorState';
@@ -8,7 +8,7 @@ import type { Joinable } from './ConditionBlock';
 
 /*
   How blocks hang together (COMPONENTS.md §6–7, atoms-2 §5–6).
-    Rail     — the grey line with a stub to each row
+    Rows     — a plain stack, no connecting lines (decided 8 Dec)
     LogicGroup — dashed box, ONE node (All of / Any of / None of) on its top edge.
                  Hover/selected: ☐ + node top-left, ⋯ + ⋮⋮ top-right.
                  Logic menu open: only the node is selected; the box stays neutral.
@@ -16,22 +16,20 @@ import type { Joinable } from './ConditionBlock';
                  whole section, never because a child is selected.
 */
 
-/* ── Rail ──────────────────────────────────────────────────────── */
+/* ── Rows ──────────────────────────────────────────────────────── */
 
-export function Rail({ children, insertAt }: { children: ReactNode; /** blue insert line before this row (drag) */ insertAt?: number }) {
+export function Rows({ children, insertAt }: { children: ReactNode; /** blue insert line before this row (drag) */ insertAt?: number }) {
   const rows = Children.toArray(children);
   return (
-    <div className="relative flex flex-col gap-2.5 pl-[22px]">
-      <span aria-hidden="true" className="absolute top-0 bottom-3 left-[6px] w-px bg-line-connector" />
+    <div className="flex flex-col gap-2.5">
       {rows.map((row, i) => (
         // data-flip: rows glide to their new place when the tree changes (smart animate)
         <div key={isValidElement(row) ? row.key : i} data-flip={isValidElement(row) && row.key ? String(row.key).replace(/^\.\$/, '') : undefined} className="relative">
-          {insertAt === i && <span aria-hidden="true" className="absolute -top-[7px] -left-[16px] h-[2px] w-[260px] rounded-full bg-brand" />}
-          <span aria-hidden="true" className="absolute top-[19px] -left-[16px] h-px w-3 bg-line-connector" />
+          {insertAt === i && <span aria-hidden="true" className="absolute -top-[6px] left-0 h-[2px] w-[260px] rounded-full bg-brand" />}
           {row}
         </div>
       ))}
-      {insertAt === rows.length && <span aria-hidden="true" className="h-[2px] w-[260px] -translate-x-4 rounded-full bg-brand" />}
+      {insertAt === rows.length && <span aria-hidden="true" className="h-[2px] w-[260px] rounded-full bg-brand" />}
     </div>
   );
 }
@@ -112,7 +110,7 @@ export function LogicGroup({
             {handleSlot ?? <DragHandle />}
           </div>
         )}
-        <Rail insertAt={insertAt}>{children}</Rail>
+        <Rows insertAt={insertAt}>{children}</Rows>
       </div>
       {drop === 'invalid' && dropReason && <Message tone="error">{dropReason}</Message>}
     </div>
@@ -129,18 +127,15 @@ export interface SectionShellProps {
   selected?: boolean;
   drop?: DropState;
   force?: EditorState;
-  /** app slots: the live timing chip and root logic node (each with a menu) */
-  timingSlot?: ReactNode;
+  /** app slot: the live root logic node (with its menu) */
   logicSlot?: ReactNode;
   onAdd?: () => void;
   /** e.g. pointer handlers that drag the whole section by its header */
   headerProps?: HTMLAttributes<HTMLDivElement>;
   insertAt?: number;
-  /** shown before the title, e.g. a grip that says the section can be dragged */
-  titleAddon?: ReactNode;
 }
 
-export function SectionShell({ side, word = 'All of', children, selected = false, drop = 'none', force, timingSlot, logicSlot, onAdd, headerProps, insertAt, titleAddon }: SectionShellProps) {
+export function SectionShell({ side, word = 'All of', children, selected = false, drop = 'none', force, logicSlot, onAdd, headerProps, insertAt }: SectionShellProps) {
   const { state, mode, props } = useEditorState({ ...force, selected: selected || force?.selected });
   const rows = Children.toArray(children);
   const title = side === 'entry' ? 'Entry' : 'Exit';
@@ -151,46 +146,45 @@ export function SectionShell({ side, word = 'All of', children, selected = false
       tabIndex={0}
       {...props}
       style={{ boxShadow: drop !== 'none' ? '' : editorRing(state, mode), ...dropStyle(drop, mode) }}
-      className="inline-flex min-w-[340px] flex-col gap-2.5 rounded-card p-4 outline-none transition-shadow duration-100"
+      className="group/section inline-flex min-w-[340px] flex-col gap-3 rounded-card px-5 py-4 outline-none transition-shadow duration-100"
     >
-      <div {...headerProps}>
-        <h3 className="m-0 flex items-center gap-1.5 text-title font-semibold">{titleAddon}{title}</h3>
-        <p className="m-0 mt-0.5 text-label text-text-tertiary">{side === 'entry' ? 'When your strategy should enter a position' : 'When your strategy should exit'}</p>
+      <div {...headerProps} className={`relative ${headerProps?.className ?? ''}`}>
+        {/* ⋮⋮ sits in the left margin, so the title lines up with the blocks. Shows on hover, focus or selection. */}
+        {editor && (
+          <svg
+            width="12"
+            height="14"
+            viewBox="0 0 12 14"
+            aria-hidden="true"
+            className={`absolute top-1/2 -left-4 -translate-y-1/2 transition-opacity ${
+              state.selected ? 'text-brand' : `text-text-subtle group-hover/section:opacity-100 group-focus-visible/section:opacity-100 ${state.inter === 'hover' ? '' : 'opacity-0'}`
+            }`}
+          >
+            {[3, 7, 11].flatMap((y) => [3, 9].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.4" fill="currentColor" />))}
+          </svg>
+        )}
+        <h3 className="m-0 text-title font-semibold">{title}</h3>
       </div>
-      <div className="flex items-center gap-2 text-label text-text-tertiary">
-        Check {timingSlot ?? <FieldAtom kind="timing" label="On candle close" />}
-      </div>
-      <div className="relative flex flex-col pl-[6px]">
-        <span aria-hidden="true" className="size-3 -translate-x-[6px] rounded-full border border-line-node bg-surface" />
-        <div className="relative pt-2.5 pb-1">
-          <span aria-hidden="true" className="absolute top-0 bottom-3.5 left-0 w-px bg-line-connector" />
-          {rows.length >= 2 && (
-            <div className="mb-2.5 pl-4">
-              {logicSlot ?? <FieldAtom kind="logic" label={word} />}
-            </div>
-          )}
+      {rows.length > 0 && (
+        <div className="flex flex-col items-start gap-2.5">
+          {rows.length >= 2 && (logicSlot ?? <FieldAtom kind="logic" label={word} />)}
+          <Rows insertAt={insertAt}>{rows}</Rows>
+        </div>
+      )}
+      {drop === 'valid' && (
+        <div className="flex h-9 items-center self-start rounded-block border border-dashed border-brand bg-surface px-3 text-label font-medium text-brand-text">
+          Drop here to add it to {title}
+        </div>
+      )}
+      {editor && (
+        <div className="flex">
           {rows.length > 0 ? (
-            <div className="pl-[10px]">
-              <Rail insertAt={insertAt}>{rows}</Rail>
-            </div>
+            <AddButton label={`Add ${title.toLowerCase()} condition`} onClick={onAdd} />
           ) : (
-            <div className="flex items-center gap-0 pl-0 pt-1">
-              <span aria-hidden="true" className="h-px w-4 bg-line-connector" />
-              {editor && <KitButton variant="primary" onClick={onAdd}>+ Add {title} Condition</KitButton>}
-            </div>
-          )}
-          {drop === 'valid' && (
-            <div className="mt-2.5 ml-[32px] flex h-9 items-center rounded-block border border-dashed border-brand bg-surface px-3 text-label font-medium text-brand-text">
-              Drop here to add it to {title}
-            </div>
+            <KitButton variant="outlined" onClick={onAdd}>+ Add {title} Condition</KitButton>
           )}
         </div>
-        {rows.length > 0 && editor && (
-          <span className="-translate-x-[14px]">
-            <RailAddButton label={`Add ${title.toLowerCase()} condition`} onClick={onAdd} />
-          </span>
-        )}
-      </div>
+      )}
     </section>
   );
 }

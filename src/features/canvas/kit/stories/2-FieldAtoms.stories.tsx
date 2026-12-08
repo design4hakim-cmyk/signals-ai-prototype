@@ -15,16 +15,14 @@ const SAMPLE: Record<AtomKind, Pick<FieldAtomProps, 'label' | 'detail'>> = {
   value: { label: '50' },
   arithmetic: {},
   logic: { label: 'Any of' },
-  timing: { label: 'On candle close' },
 };
-const KINDS = ['operand', 'relation', 'value', 'arithmetic', 'logic', 'timing'] as const;
+const KINDS = ['operand', 'relation', 'value', 'arithmetic', 'logic'] as const;
 const HINT = {
   operand: 'Indicator + settings in grey.',
   relation: 'How the two sides compare.',
   value: 'A number or a time.',
   arithmetic: 'Maths on an operand.',
   logic: 'All of · Any of · None of.',
-  timing: 'When conditions are checked.',
 };
 
 /** Every atom × every editor state, plus disabled. */

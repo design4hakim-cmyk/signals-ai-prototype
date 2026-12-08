@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ChangedDot, Checkbox, CopilotBadge, DragHandle, KitButton, Message, MoreButton, RailAddButton, type KitButtonVariant } from '../controls';
+import { ChangedDot, Checkbox, CopilotBadge, DragHandle, KitButton, Message, MoreButton, AddButton, type KitButtonVariant } from '../controls';
 import { Board, Matrix, Tile, Wrap } from './Matrix';
 
 /* Atoms sheet §3: buttons, icon controls, checkbox, badges and messages. */
@@ -9,18 +9,18 @@ export default meta;
 
 const COLS = ['Default', 'Hover', 'Pressed', 'Focused', 'Disabled'] as const;
 const force = (c: (typeof COLS)[number]) => (c === 'Hover' ? 'hover' : c === 'Pressed' ? 'pressed' : c === 'Focused' ? 'focused' : undefined);
-const LABEL: Record<KitButtonVariant, string> = { primary: '+ Add Entry Condition', secondary: 'Cancel', tertiary: 'Remove maths', destructive: 'Delete' };
+const LABEL: Record<KitButtonVariant, string> = { outlined: '+ Add Entry Condition', secondary: 'Cancel', tertiary: 'Remove maths', destructive: 'Delete' };
 
 /** App chrome keeps its own fills; pressed is darker than hover; focus is the editor ring. */
 export const Buttons: StoryObj = {
   render: () => (
-    <Board title="Buttons" note="Primary · Secondary (white, grey edge) · Tertiary (blue text) · Destructive (red text, light red on hover).">
+    <Board title="Buttons" note="Outlined blue (add a condition) · Secondary (white, grey edge) · Tertiary (blue text) · Destructive (red text, light red on hover).">
       <Matrix
-        rows={['primary', 'secondary', 'tertiary', 'destructive'] as const}
+        rows={['outlined', 'secondary', 'tertiary', 'destructive'] as const}
         cols={[...COLS, 'Loading'] as const}
         render={(v, c) =>
           c === 'Loading' ? (
-            v === 'primary' ? <KitButton variant="primary" loading>Adding…</KitButton> : null
+            v === 'outlined' ? <KitButton variant="outlined" loading>Adding…</KitButton> : null
           ) : (
             <KitButton variant={v} force={force(c)} disabled={c === 'Disabled'}>{LABEL[v]}</KitButton>
           )
@@ -30,14 +30,14 @@ export const Buttons: StoryObj = {
   ),
 };
 
-/** Editor-only: hidden in Preview. The + on the rail is solid blue so the next condition is one obvious click away. */
+/** Editor-only: hidden in Preview. The + is outlined blue: building is never louder than the one filled button in the top nav. */
 export const IconControls: StoryObj = {
   render: () => (
     <Board title="Icon controls">
       <div className="flex flex-col gap-6">
         <Wrap>
           {COLS.map((c) => (
-            <Tile key={c} label={`+ · ${c.toLowerCase()}`}><RailAddButton label="Add condition" force={force(c)} disabled={c === 'Disabled'} /></Tile>
+            <Tile key={c} label={`+ · ${c.toLowerCase()}`}><AddButton label="Add condition" force={force(c)} disabled={c === 'Disabled'} /></Tile>
           ))}
         </Wrap>
         <Wrap>

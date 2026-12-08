@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ArithmeticMenu, BlockMenu, GroupMenu, IndicatorPicker, IndicatorSettings, LogicMenu, MenuRow, MenuSurface, RelationMenu, TimingMenu, type RowState } from '../menus';
+import { ArithmeticMenu, BlockMenu, GroupMenu, IndicatorPicker, IndicatorSettings, LogicMenu, MenuRow, MenuSurface, RelationMenu, type RowState } from '../menus';
 import { CanvasToast, SelectionBar } from '../tree';
 import { Board, Tile, Wrap } from './Matrix';
 
@@ -92,15 +92,14 @@ export const Relation: StoryObj = {
   ),
 };
 
-export const ArithmeticLogicTiming: StoryObj = {
-  name: 'Arithmetic, logic node, timing',
+export const ArithmeticLogic: StoryObj = {
+  name: 'Arithmetic, logic node',
   render: () => (
-    <Board title="Arithmetic · Logic node · Timing" note="Arithmetic: operator and amount; shows as × 1.5 on the operand. Logic node only switches the logic; group actions live in the group's ⋯.">
+    <Board title="Arithmetic · Logic node" note="Arithmetic: operator and amount; shows as × 1.5 on the operand. Logic node only switches the logic; group actions live in the group's ⋯.">
       <Wrap>
         <Tile label="Arithmetic · open"><ArithmeticMenu /></Tile>
         <Tile label="Logic node · on a group"><LogicMenu current="Any of" /></Tile>
         <Tile label="Logic node · section root"><LogicMenu current="All of" onGroup={false} /></Tile>
-        <Tile label="Timing chip"><TimingMenu /></Tile>
       </Wrap>
     </Board>
   ),

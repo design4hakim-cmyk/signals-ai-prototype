@@ -26,17 +26,18 @@ export const ContextChip = ({ children }: { children: ReactNode }) => (
 );
 
 /** Something Copilot decided itself: dashed. Click to change it. */
-export const AssumedChip = ({ children, onClick }: { children: ReactNode; onClick?: () => void }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    title="Copilot chose this. Click to change."
-    // Plex, not mono: 10.5/400 and no letter-spacing, even inside a spaced-out section label
-    className="inline-flex h-5 items-center rounded-chip border border-dashed border-border-dashed bg-surface px-2 font-sans text-[10.5px] font-normal tracking-normal text-text-secondary hover:border-brand-border"
-  >
-    {children}
-  </button>
-);
+// Plex, not mono: 10.5/400 and no letter-spacing, even inside a spaced-out section label
+const ASSUMED = 'inline-flex h-5 items-center rounded-chip border border-dashed border-border-dashed bg-surface px-2 font-sans text-[10.5px] font-normal tracking-normal text-text-secondary';
+
+/** Something Copilot decided. Without onClick it only informs (candle timing is changed in Pine Script). */
+export const AssumedChip = ({ children, onClick }: { children: ReactNode; onClick?: () => void }) =>
+  onClick ? (
+    <button type="button" onClick={onClick} title="Copilot chose this. Click to change." className={`${ASSUMED} hover:border-brand-border`}>
+      {children}
+    </button>
+  ) : (
+    <span title="Copilot chose this. Change it in Pine Script." className={ASSUMED}>{children}</span>
+  );
 
 export function AnswerOption({ label, hint, suggested, chosen, disabled, onClick }: { label: string; hint?: string; suggested?: boolean; chosen?: boolean; disabled?: boolean; onClick?: () => void }) {
   const look = chosen

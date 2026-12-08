@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FieldAtom } from '../atoms';
 import { ConditionBlock } from '../ConditionBlock';
-import { LogicGroup, Rail } from '../tree';
+import { LogicGroup, Rows } from '../tree';
 import { Board, Tile, Wrap } from './Matrix';
 import { CloseAboveMa, EmaCross, Rsi, StochUp, VolumeSpike, WmaAboveMa } from './fixtures';
 import { EDITOR_COLS, FORCE } from './states';
@@ -107,12 +107,12 @@ export const DragAndDrop: StoryObj = {
           <LogicGroup dragging>{pair()}</LogicGroup>
         </Tile>
       </Wrap>
-      <Tile label="Insert line on the rail (where the dragged block will land)">
+      <Tile label="Insert line (where the dragged block will land)">
         <div className="rounded-card bg-surface p-4">
-          <Rail insertAt={1}>
+          <Rows insertAt={1}>
             <EmaCross />
             <Rsi />
-          </Rail>
+          </Rows>
         </div>
       </Tile>
     </Board>

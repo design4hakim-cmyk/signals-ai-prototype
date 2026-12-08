@@ -74,26 +74,15 @@ export function Checkbox({
   );
 }
 
-/* ── The + on the rail (solid blue, 28px, centred on the rail line) ── */
+/* ── The + under the conditions (outlined blue, same family as "+ Add Entry Condition") ── */
 
-export function RailAddButton({ force, disabled = false, label, onClick }: { force?: Force; disabled?: boolean; label: string; onClick?: () => void }) {
-  const { state, props } = useButtonState(force, disabled);
-  const fill = disabled ? 'bg-surface-disabled text-text-disabled' : state.inter === 'pressed' ? 'bg-brand-pressed text-text-on-brand' : state.inter === 'hover' ? 'bg-brand-hover text-text-on-brand' : 'bg-brand text-text-on-brand';
-  const ring = ringFor(!!state.focused);
+export function AddButton({ force, disabled = false, label, onClick }: { force?: Force; disabled?: boolean; label: string; onClick?: () => void }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      {...props}
-      style={{ boxShadow: [ring, disabled ? '' : 'var(--shadow-rail-add)'].filter(Boolean).join(', ') }}
-      className={`flex size-7 shrink-0 items-center justify-center rounded-full outline-none transition-colors disabled:cursor-not-allowed ${fill}`}
-    >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+    <KitButton variant="outlined" force={force} disabled={disabled} aria-label={label} title={label} onClick={onClick} className="w-[30px] !px-0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
         <path d="M12 5v14M5 12h14" />
       </svg>
-    </button>
+    </KitButton>
   );
 }
 
@@ -157,14 +146,15 @@ export function DragHandle({ force, dragging = false, disabled = false, label = 
 
 /* ── Buttons (app chrome: keep their own fills, plus the focus ring) ── */
 
-export type KitButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
+export type KitButtonVariant = 'outlined' | 'secondary' | 'tertiary' | 'destructive';
 
-const BUTTON: Record<KitButtonVariant, { base: string; hover: string; pressed: string; disabled: string }> = {
-  primary: {
-    base: 'h-9 px-3.5 font-semibold bg-brand text-text-on-brand',
-    hover: 'bg-brand-hover',
-    pressed: 'bg-brand-pressed',
-    disabled: 'bg-surface-disabled text-text-disabled',
+const BUTTON: Record<KitButtonVariant, { base: string; rest?: string; hover: string; pressed: string; disabled: string }> = {
+  outlined: {
+    base: 'h-[30px] px-3 border font-medium',
+    rest: 'border-brand bg-surface text-brand',
+    hover: 'border-brand bg-brand-tint text-brand',
+    pressed: 'border-brand bg-brand-pressed-tint text-brand',
+    disabled: 'border-disabled-border bg-surface text-text-disabled',
   },
   secondary: {
     base: 'h-[30px] px-3 border border-border-chip bg-surface text-text-primary',
@@ -197,7 +187,7 @@ export function KitButton({
 }: { variant?: KitButtonVariant; force?: Force; loading?: boolean; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>) {
   const { state, props } = useButtonState(force, disabled || loading);
   const v = BUTTON[variant];
-  const look = disabled ? v.disabled : state.inter === 'pressed' ? v.pressed : state.inter === 'hover' ? v.hover : '';
+  const look = disabled ? v.disabled : state.inter === 'pressed' ? v.pressed : state.inter === 'hover' ? v.hover : (v.rest ?? '');
   return (
     <button
       type="button"

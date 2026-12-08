@@ -12,7 +12,7 @@ import { EDITOR_COLS, FORCE } from './states';
 const meta: Meta = { title: 'Canvas builder/7 Sections', parameters: { layout: 'fullscreen' } };
 export default meta;
 
-/** Header, timing and one big add button. */
+/** Title and one outlined add button. */
 export const Empty: StoryObj = {
   render: () => (
     <Board title="Empty sections">

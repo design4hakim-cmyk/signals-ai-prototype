@@ -26,7 +26,7 @@ import { CardAction, FitBadge, Secondary } from '@/features/copilot/parts';
 import { CopilotPreviewRows, DragCopy, TreeRow } from './CanvasTree';
 import { useDragState } from './dragState';
 import { FieldAtom } from './kit/atoms';
-import { LogicMenu, TimingMenu } from './kit/menus';
+import { LogicMenu } from './kit/menus';
 import { CanvasToast, SectionShell, SelectionBar } from './kit/tree';
 import { ChangedContext, LOGIC_OF, WORD } from './shared';
 import { useSmartAnimate } from './useSmartAnimate';
@@ -183,7 +183,7 @@ export function StrategyCanvas() {
             {codeOnly && <CodeOnlyCard />}
             {marquee && <div className="pointer-events-none absolute border border-brand bg-brand-tint" style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h, opacity: 0.7 }} />}
             {isEmpty && !activeId && (
-              <p className="pointer-events-none absolute right-6 bottom-16 m-0 max-w-[300px] text-right text-label text-text-muted">
+              <p className="pointer-events-none absolute right-6 bottom-16 m-0 max-w-[300px] text-right text-balance text-label text-text-muted">
                 Describe your strategy to Copilot, or press + Add Entry Condition.
               </p>
             )}
@@ -289,17 +289,14 @@ function Frames({ entry, exit }: { entry: Group; exit: Group }) {
 }
 
 function Frame({ side, root, pos, ref }: { side: Side; root: Group; pos: { x: number; y: number }; ref?: Ref<HTMLDivElement> }) {
-  const { addCondition, selectFrame, moveFrame, openEditor, closeEditor, setLogic, setTiming } = useCanvas.getState();
+  const { addCondition, selectFrame, moveFrame, openEditor, closeEditor, setLogic } = useCanvas.getState();
   const isSelected = useCanvas((s) => s.selectedFrame === side);
-  const timing = useCanvas((s) => s.timing[side]);
   const editor = useCanvas((s) => s.editor);
   const target = useDragState((s) => (s.target?.parentId === root.id ? s.target : null));
   const dragging = useDragState((s) => !!s.activeId);
   // the whole section is a drop zone too: adds at the end ("Drop here to add it to Entry" when empty)
   const { setNodeRef } = useDroppable({ id: `section:${side}`, data: { parentId: root.id, index: root.children.length, append: true }, disabled: !dragging });
   const logicOpen = editor?.id === root.id && editor.part === 'logic';
-  const timingOpen = editor?.id === `timing:${side}`;
-  const timingWord = timing === 'close' ? 'On candle close' : 'During the candle';
 
   // Drag the title to move the whole tree; click it to select the section
   const onHeaderDown = (e: ReactPointerEvent) => {
@@ -323,11 +320,11 @@ function Frame({ side, root, pos, ref }: { side: Side; root: Group; pos: { x: nu
     onPointerDown: onHeaderDown,
     'data-frame-header': true,
     title: 'Drag to move. Click to select.',
-    className: 'w-max cursor-grab active:cursor-grabbing',
+    className: 'cursor-grab active:cursor-grabbing',
   } as HTMLAttributes<HTMLDivElement>;
 
   return (
-    <div ref={ref} data-frame={side} className="absolute" style={{ left: pos.x - 16, top: pos.y - 16 }}>
+    <div ref={ref} data-frame={side} className="absolute" style={{ left: pos.x - 20, top: pos.y - 16 }}>
       <div ref={setNodeRef}>
         <SectionShell
           side={side}
@@ -337,19 +334,6 @@ function Frame({ side, root, pos, ref }: { side: Side; root: Group; pos: { x: nu
           insertAt={target?.valid && root.children.length ? target.index : undefined}
           onAdd={() => addCondition(side)}
           headerProps={headerProps}
-          titleAddon={
-            // always-visible grip: says "this whole tree can be dragged"
-            <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" className={isSelected ? 'text-brand' : 'text-text-subtle'}>
-              {[3, 7, 11].flatMap((y) => [3, 9].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.4" fill="currentColor" />))}
-            </svg>
-          }
-          timingSlot={
-            <Popover floating open={timingOpen} onClose={closeEditor} trigger={
-              <FieldAtom kind="timing" label={timingWord} open={timingOpen} onClick={() => (timingOpen ? closeEditor() : openEditor(`timing:${side}`, 'more'))} />
-            }>
-              <TimingMenu current={timingWord} onPick={(t) => setTiming(side, t === 'On candle close' ? 'close' : 'during')} />
-            </Popover>
-          }
           logicSlot={
             <Popover floating open={logicOpen} onClose={closeEditor} trigger={
               <FieldAtom kind="logic" label={WORD[root.logic]} open={logicOpen} onClick={() => (logicOpen ? closeEditor() : openEditor(root.id, 'logic'))} />
@@ -416,7 +400,7 @@ function useCanvasShortcuts() {
         if (!frame) return;
         const d = e.shiftKey ? 10 : 1;
         c.moveFrame(c.selectedFrame, {
-          x: frame.offsetLeft + 16 + (e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0),
+          x: frame.offsetLeft + 20 + (e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0),
           y: frame.offsetTop + 16 + (e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0),
         });
       } else if (e.key === 'Escape' && (c.selected.length || c.selectedFrame) && !c.editor) {

@@ -114,7 +114,6 @@ interface CanvasState extends StrategyTree {
   duplicate: (ids: string[]) => void;
   remove: (ids: string[]) => void;
   group: (ids: string[], l: Logic) => void;
-  setTiming: (side: Side, t: Timing) => void;
   copyAsText: (ids: string[]) => void;
   ungroup: (groupId: string) => void;
   move: (id: string, parentId: string, index: number) => void;
@@ -324,12 +323,6 @@ export const useCanvas = create<CanvasState>((set, get) => {
       const target = nodeOf(t, parentId);
       const into = target?.kind === 'group' && t.entry.id !== parentId && t.exit.id !== parentId ? ` into ${logicName(target.logic)}` : '';
       commit(next, `moved ${nodeText(nodeOf(t, id))}${into}`, { editor: null });
-    },
-
-    setTiming: (side, timing) => {
-      if (get().timing[side] === timing) return set({ editor: null });
-      set((s) => ({ timing: { ...s.timing, [side]: timing }, editor: null }));
-      useStrategy.getState().edit(`${sideName(side)} now checks ${timing === 'close' ? 'on candle close' : 'during the candle'}`);
     },
 
     // ⌘C: plain words, one condition per line, groups indented

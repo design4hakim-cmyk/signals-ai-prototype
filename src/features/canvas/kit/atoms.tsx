@@ -11,7 +11,7 @@ import { useEditorState } from './useEditorState';
   Text never truncates.
 */
 
-export type AtomKind = 'operand' | 'value' | 'relation' | 'arithmetic' | 'logic' | 'timing';
+export type AtomKind = 'operand' | 'value' | 'relation' | 'arithmetic' | 'logic';
 export type Semantic = 'normal' | 'empty' | 'error' | 'readonly' | 'disabled';
 
 /** operand + value sit bare on the block; the rest are grey connector chips */
@@ -88,7 +88,7 @@ export function FieldAtom({ kind, semantic = 'normal', label, detail, open = fal
           ) : (
             <span className={`font-normal ${disabled ? '' : 'text-text-subtle'}`}>{detail}</span>
           ))}
-        {(kind === 'logic' || kind === 'timing') && <ChevronDownIcon size={11} />}
+        {kind === 'logic' && <ChevronDownIcon size={11} />}
       </>
     );
 

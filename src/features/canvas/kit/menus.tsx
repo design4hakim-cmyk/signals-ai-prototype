@@ -352,19 +352,6 @@ export function LogicMenu({ current = 'Any of', onGroup = true, onPick }: { curr
   );
 }
 
-/* ── Timing chip ───────────────────────────────────────────────── */
-
-export function TimingMenu({ current = 'On candle close', onPick }: { current?: string; onPick?: (t: 'On candle close' | 'During the candle') => void }) {
-  return (
-    <MenuSurface width={260} label="When to check">
-      <Rows>
-        <MenuRow hint="Checks once each candle finishes" state={current === 'On candle close' ? 'current' : undefined} onClick={() => onPick?.('On candle close')}>On candle close</MenuRow>
-        <MenuRow hint="Checks on every price update; more signals, more noise" state={current === 'During the candle' ? 'current' : undefined} onClick={() => onPick?.('During the candle')}>During the candle</MenuRow>
-      </Rows>
-    </MenuSurface>
-  );
-}
-
 /* ── ⋯ menus (rare actions only; Select is the checkbox, not here) ── */
 
 export interface BlockMenuActions {
