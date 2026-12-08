@@ -140,13 +140,15 @@ const theme = EditorView.theme({
   // current line: hover grey, the number turns primary and 600
   '.cm-activeLine': { backgroundColor: 'var(--color-surface-hover)' },
   '.cm-activeLineGutter': { backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-text-primary)', fontWeight: '600' },
-  // line states (a 2px bar at the gutter edge = inset shadow on the line)
-  '.cm-l-edited': { boxShadow: 'inset 2px 0 0 var(--color-brand-border)' },
-  '.cm-l-ai': { backgroundColor: 'var(--color-ai-tint) !important', boxShadow: 'inset 2px 0 0 var(--color-ai)' },
+  // line states; the 2px bar sits at the panel's left edge, clear of the code
+  '.cm-l-ai': { backgroundColor: 'var(--color-ai-tint) !important' },
   '.cm-l-error': { backgroundColor: 'var(--color-error-bg) !important' },
   '.cm-l-needs, .cm-l-unsupported': { backgroundColor: 'var(--color-warn-tint) !important' },
-  '.cm-l-fixed': { backgroundColor: 'var(--color-buy-tint) !important', boxShadow: 'inset 2px 0 0 var(--color-buy)' },
-  '.cm-l-step': { boxShadow: 'inset 2px 0 0 var(--color-brand)' },
+  '.cm-l-fixed': { backgroundColor: 'var(--color-buy-tint) !important' },
+  '.cm-lineNumbers .cm-num-edited': { boxShadow: 'inset 2px 0 0 var(--color-brand-border)' },
+  '.cm-lineNumbers .cm-num-ai': { boxShadow: 'inset 2px 0 0 var(--color-ai)' },
+  '.cm-lineNumbers .cm-num-fixed': { boxShadow: 'inset 2px 0 0 var(--color-buy)' },
+  '.cm-lineNumbers .cm-num-step': { boxShadow: 'inset 2px 0 0 var(--color-brand)' },
   // the lines of the block you clicked on the canvas
   '.cm-l-linked': { backgroundColor: 'var(--color-brand-tint)' },
   '.cm-num-ai': { color: 'var(--color-ai-text)', backgroundColor: 'var(--color-ai-tint)' },
@@ -169,13 +171,13 @@ const theme = EditorView.theme({
   // under the broken line, in the code column; it keeps the panel's width (and stays put) when long lines scroll sideways
   '.cm-card-slot': { position: 'sticky', left: '46px', width: '394px' /* 440 panel − 46 gutter */, boxSizing: 'border-box', padding: '6px 12px 8px 0', fontFamily: "'IBM Plex Sans', sans-serif", whiteSpace: 'normal' },
   // autocomplete (the shared popover look, 260w)
-  '.cm-tooltip': { border: '1px solid var(--color-border-control)', borderRadius: '10px', backgroundColor: 'var(--color-surface)', boxShadow: 'var(--shadow-surface)', overflow: 'hidden' },
+  '.cm-tooltip': { border: '1px solid var(--color-border-control)', borderRadius: 'var(--radius-block)', backgroundColor: 'var(--color-surface)', boxShadow: 'var(--shadow-surface)', overflow: 'hidden' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '11.5px', width: '260px', maxHeight: '200px', padding: '4px' },
-  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', borderRadius: '6px', lineHeight: '18px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', borderRadius: 'var(--radius-chip)', lineHeight: '18px' },
   '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--color-menu-current)', color: 'var(--color-brand-text)' },
   '.cm-completionDetail': { color: 'var(--color-text-tertiary)', fontStyle: 'normal', marginLeft: 'auto' },
   '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '600' },
-  '.cm-fbadge': { width: '16px', height: '16px', borderRadius: '4px', backgroundColor: 'var(--color-brand-tint)', color: 'var(--color-brand)', fontSize: '11px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontStyle: 'italic' },
+  '.cm-fbadge': { width: '16px', height: '16px', borderRadius: 'var(--radius-tag)', backgroundColor: 'var(--color-brand-tint)', color: 'var(--color-brand)', fontSize: '11px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontStyle: 'italic' },
   '.cm-completionInfo.cm-info-below': { position: 'static', width: '260px', boxSizing: 'border-box', borderTop: '1px solid var(--color-border-subtle)', padding: '6px 12px', fontFamily: "'IBM Plex Sans', sans-serif", fontSize: '11.5px', color: 'var(--color-text-secondary)', maxWidth: 'none' },
   '.cm-hoverdoc': { padding: '8px 10px', maxWidth: '280px', fontFamily: "'IBM Plex Sans', sans-serif" },
   '.cm-hoverdoc code': { display: 'block', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '11px', color: 'var(--color-code-keyword)' },
