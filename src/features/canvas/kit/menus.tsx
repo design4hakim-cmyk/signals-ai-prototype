@@ -361,7 +361,7 @@ export interface BlockMenuActions {
   onDelete?: () => void;
 }
 
-export function BlockMenu({ hoverRow, onDuplicate, onAddBelow, onCopy, onDelete, onShowInCode }: { hoverRow?: number; onShowInCode?: () => void } & BlockMenuActions) {
+export function BlockMenu({ maths = [], hoverRow, onDuplicate, onAddBelow, onCopy, onDelete, onShowInCode }: { /** one row per indicator: + − × ÷ lives here, not on the block */ maths?: { name: string; detail?: string; onClick: () => void }[]; hoverRow?: number; onShowInCode?: () => void } & BlockMenuActions) {
   return (
     <MenuSurface width={220} label="Condition actions">
       <Rows>
@@ -370,6 +370,8 @@ export function BlockMenu({ hoverRow, onDuplicate, onAddBelow, onCopy, onDelete,
         <MenuRow shortcut="⌘D" state={hoverRow === 0 ? 'hover' : undefined} onClick={onDuplicate}>Duplicate</MenuRow>
         <MenuRow state={hoverRow === 1 ? 'hover' : undefined} onClick={onAddBelow}>Add condition below</MenuRow>
         <MenuRow shortcut="⌘C" state={hoverRow === 2 ? 'hover' : undefined} onClick={onCopy}>Copy as text</MenuRow>
+        {maths.length > 0 && <Divider />}
+        {maths.map((m, i) => <MenuRow key={i} hint={m.detail} onClick={m.onClick}>Maths on {m.name}</MenuRow>)}
         <Divider />
         <MenuRow destructive shortcut="⌫" state={hoverRow === 3 ? 'hover' : undefined} onClick={onDelete}>Delete</MenuRow>
       </Rows>

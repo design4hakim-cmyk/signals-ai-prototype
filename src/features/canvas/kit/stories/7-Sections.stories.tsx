@@ -24,7 +24,7 @@ export const Empty: StoryObj = {
   ),
 };
 
-/** No border of its own. The editor layer shows only for the section itself — never because a child is selected. */
+/** No border, no hover or selected ring: only ⋮⋮ shows, blue when selected. Keyboard focus still rings. */
 export const States: StoryObj = {
   render: () => (
     <Board title="Section states">

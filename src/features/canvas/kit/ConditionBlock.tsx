@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChangedDot, Checkbox, CopilotBadge, DragHandle, Message, MoreButton } from './controls';
 import { DRAG_TILT, editorRing, type EditorState } from './editorRing';
 import { useEditorState } from './useEditorState';
@@ -10,7 +10,8 @@ import { useEditorState } from './useEditorState';
     error    = red fill + border + the message under the block
     disabled = grey, no editor layer
     dragSource = faded, dashed grey, no ring (the copy you move is `dragging`)
-  Controls on hover, press or selection: ☐ at the start, ⋯ then ⋮⋮ at the far right.
+  Controls on hover, press or selection: ☐ ⋯ ⋮⋮ float OUTSIDE the block (decided 8 Dec), so a
+  block never changes width on hover and Exit never jumps. Right side first, then left, then top edge.
   Editing a field: only that field gets the selected ring — the block doesn't change.
 */
 
@@ -28,6 +29,16 @@ const OWN: Record<BlockLook, string> = {
   // design/copilot · Canvas states
   ghost: 'bg-surface border-dashed border-ai-border opacity-85',
   removing: 'bg-sell-tint border-dashed border-sell text-sell-text opacity-80',
+};
+
+/** Room the floating ☐ ⋯ ⋮⋮ need beside a block. The Entry–Exit safe distance is built on it. */
+export const CONTROLS_WIDTH = 84;
+type Place = 'right' | 'left' | 'top';
+const PLACE: Record<Place, string> = {
+  // the padding bridges the gap, so the pointer can travel from the block to the controls
+  right: 'left-full top-1/2 -translate-y-1/2 pl-1.5',
+  left: 'right-full top-1/2 -translate-y-1/2 pr-1.5',
+  top: 'right-2 -top-5',
 };
 
 export interface ConditionBlockProps {
@@ -84,13 +95,24 @@ export function ConditionBlock({
   const { state, mode, props } = useEditorState({ ...force, inter: force?.inter ?? (linked ? 'hover' : undefined), selected: selected || dragging || force?.selected, lifted: dragging }, disabled || source);
   const editor = mode === 'editor' && !disabled && !source;
   const engaged = state.inter !== 'default' || !!state.selected;
+  // Which side has room on screen? (the canvas clips at its edges)
+  const controls = useRef<HTMLSpanElement>(null);
+  const [place, setPlace] = useState<Place>('right');
+  const findRoom = () => {
+    const block = controls.current?.parentElement;
+    const canvas = block?.closest('[data-canvas-viewport]')?.getBoundingClientRect();
+    if (!block || !canvas) return;
+    const r = block.getBoundingClientRect();
+    const need = CONTROLS_WIDTH * (r.width / block.offsetWidth);
+    setPlace(r.right + need <= canvas.right ? 'right' : r.left - need >= canvas.left ? 'left' : 'top');
+  };
   // Controls show while the pointer is anywhere in the block (CSS group-hover), even over a field;
   // the hover RING still marks only the innermost element.
   const pinned = engaged || keepControls;
-  const showCheck = editor && !dragging;
-  const checkCls = pinned || joinable === 'canJoin' ? 'flex' : 'hidden group-hover/block:flex';
-  const showMenu = editor && !dragging;
+  const showControls = editor && !dragging;
+  const controlsCls = pinned || joinable === 'canJoin' ? 'flex' : 'hidden group-hover/block:flex';
   const menuCls = pinned ? 'flex' : 'hidden group-hover/block:flex';
+  useLayoutEffect(findRoom, [pinned, joinable]);
 
   return (
     <div className={`inline-flex flex-col gap-1.5 ${joinable === 'cantJoin' ? 'opacity-50' : ''}`}>
@@ -102,6 +124,7 @@ export function ConditionBlock({
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}
         {...props}
+        onPointerEnter={findRoom}
         style={{ boxShadow: editorRing(state, mode, disabled || source), transform: dragging ? DRAG_TILT : undefined, ...(pendingChange ? { outline: '1.5px dashed var(--color-brand)', outlineOffset: 3 } : {}) }}
         className={`group/block relative inline-flex w-max max-w-[640px] flex-wrap items-center gap-1.5 rounded-block border p-1.5 outline-none transition-shadow duration-100 ${OWN[look]} ${
           disabled ? 'cursor-not-allowed text-text-disabled' : ''
@@ -118,16 +141,16 @@ export function ConditionBlock({
             <ChangedDot />
           </span>
         )}
-        {showCheck && (
-          <span className={checkCls}>
-            <Checkbox label={`Select ${label}`} checked={!!state.selected} onChange={onToggleSelect} />
-          </span>
-        )}
         {children}
-        {showMenu && (
-          <span className={`ml-auto items-center gap-0.5 pl-1 ${menuCls}`}>
-            {moreSlot ?? <MoreButton />}
-            {handleSlot ?? <DragHandle />}
+        {showControls && (
+          <span ref={controls} className={`absolute z-10 ${PLACE[place]} ${controlsCls}`}>
+            <span className="flex h-7 items-center gap-1 rounded-control border border-border-control bg-surface px-1.5">
+              <Checkbox label={`Select ${label}`} checked={!!state.selected} onChange={onToggleSelect} />
+              <span className={`items-center gap-0.5 ${menuCls}`}>
+                {moreSlot ?? <MoreButton plain />}
+                {handleSlot ?? <DragHandle />}
+              </span>
+            </span>
           </span>
         )}
       </div>

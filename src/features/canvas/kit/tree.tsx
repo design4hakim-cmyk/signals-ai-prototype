@@ -12,8 +12,8 @@ import type { Joinable } from './ConditionBlock';
     LogicGroup — dashed box, ONE node (All of / Any of / None of) on its top edge.
                  Hover/selected: ☐ + node top-left, ⋯ + ⋮⋮ top-right.
                  Logic menu open: only the node is selected; the box stays neutral.
-    SectionShell — Entry / Exit. No border of its own; its own rings around the
-                 whole section, never because a child is selected.
+    SectionShell — Entry / Exit. No border and no hover or selected ring (decided 8 Dec):
+                 ⋮⋮ shows on hover and turns blue when selected. Keyboard focus still rings.
 */
 
 /* ── Rows ──────────────────────────────────────────────────────── */
@@ -29,7 +29,7 @@ export function Rows({ children, insertAt }: { children: ReactNode; /** blue ins
           {row}
         </div>
       ))}
-      {insertAt === rows.length && <span aria-hidden="true" className="h-[2px] w-[260px] rounded-full bg-brand" />}
+      {insertAt === rows.length && <span aria-hidden="true" className="h-[2px] w-full max-w-[260px] rounded-full bg-brand" />}
     </div>
   );
 }
@@ -145,8 +145,9 @@ export function SectionShell({ side, word = 'All of', children, selected = false
       aria-label={`${title} conditions`}
       tabIndex={0}
       {...props}
-      style={{ boxShadow: drop !== 'none' ? '' : editorRing(state, mode), ...dropStyle(drop, mode) }}
-      className="group/section inline-flex min-w-[340px] flex-col gap-3 rounded-card px-5 py-4 outline-none transition-shadow duration-100"
+      style={{ boxShadow: drop !== 'none' ? '' : editorRing({ focused: state.focused }, mode), ...dropStyle(drop, mode) }}
+      // empty: as wide as a new condition, so adding the first one doesn't push Exit
+      className={`group/section inline-flex ${rows.length ? '' : 'min-w-[346px]'} flex-col gap-3 rounded-card px-5 py-4 outline-none transition-shadow duration-100`}
     >
       <div {...headerProps} className={`relative ${headerProps?.className ?? ''}`}>
         {/* ⋮⋮ sits in the left margin, so the title lines up with the blocks. Shows on hover, focus or selection. */}

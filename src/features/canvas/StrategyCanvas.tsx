@@ -26,6 +26,7 @@ import { CardAction, FitBadge, Secondary } from '@/features/copilot/parts';
 import { CopilotPreviewRows, DragCopy, TreeRow } from './CanvasTree';
 import { useDragState } from './dragState';
 import { FieldAtom } from './kit/atoms';
+import { CONTROLS_WIDTH } from './kit/ConditionBlock';
 import { LogicMenu } from './kit/menus';
 import { CanvasToast, SectionShell, SelectionBar } from './kit/tree';
 import { ChangedContext, LOGIC_OF, WORD } from './shared';
@@ -42,6 +43,10 @@ import { MAX_ZOOM, MIN_ZOOM, useViewport } from './useViewport';
   Layout (camera, frame positions) never counts as a strategy change.
 */
 
+/** SectionShell's own padding: a frame's position means its content, not its box. */
+const PAD_X = 20;
+const PAD_Y = 16;
+
 // The smallest drop zone under the pointer wins, so a row inside a group beats the group's own row
 const smallestUnderPointer: CollisionDetection = (args) => {
   const hits = pointerWithin(args);
@@ -53,8 +58,8 @@ const smallestUnderPointer: CollisionDetection = (args) => {
   return [...hits].sort((a, b) => area(a.id) - area(b.id));
 };
 
-const EXIT_GAP = 72;
-const MIN_ENTRY_WIDTH = 520;
+/** Always kept between the widest Entry block and Exit. Wide enough for a block's floating controls. */
+const SAFE_GAP = CONTROLS_WIDTH + PAD_X;
 
 interface Marquee { x: number; y: number; w: number; h: number }
 
@@ -169,6 +174,7 @@ export function StrategyCanvas() {
         >
           <div
             ref={viewportRef}
+            data-canvas-viewport
             onPointerDown={onPointerDown}
             className="bg-canvas-dots absolute inset-0 overflow-hidden select-none"
             style={{ backgroundSize: `${dot}px ${dot}px`, backgroundPosition: `${view.x}px ${view.y}px`, cursor: cam.panning ? 'grabbing' : cam.spaceDown ? 'grab' : undefined }}
@@ -268,27 +274,49 @@ function CodeOnlyCard() {
 function Frames({ entry, exit }: { entry: Group; exit: Group }) {
   const frames = useCanvas((s) => s.frames);
   const entryRef = useRef<HTMLDivElement>(null);
-  const [entryWidth, setEntryWidth] = useState(MIN_ENTRY_WIDTH);
+  const exitRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ entryW: 0, entryH: 0, exitW: 0, exitH: 0 });
+  const [dragging, setDragging] = useState(false);
+  const [ready, setReady] = useState(false); // no glide on the first draw
 
   useLayoutEffect(() => {
-    const el = entryRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setEntryWidth(Math.max(MIN_ENTRY_WIDTH, el.offsetWidth)));
-    ro.observe(el);
-    return () => ro.disconnect();
+    const a = entryRef.current!;
+    const b = exitRef.current!;
+    const measure = () => setSize({ entryW: a.offsetWidth, entryH: a.offsetHeight, exitW: b.offsetWidth, exitH: b.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(a);
+    ro.observe(b);
+    const t = setTimeout(() => setReady(true), 100);
+    return () => { ro.disconnect(); clearTimeout(t); };
   }, []);
 
-  // Exit sits right of Entry until you move it
-  const exitPos = frames.exit ?? { x: frames.entry.x + entryWidth + EXIT_GAP, y: frames.entry.y };
+  // Exit sits one safe distance right of the widest Entry block. Drag it and it stays where you
+  // put it, unless Entry would run into it: then it's pushed right to keep that distance.
+  const beside = frames.entry.x + size.entryW - PAD_X * 2 + SAFE_GAP;
+  const placed = frames.exit;
+  const clash =
+    !!placed &&
+    !dragging &&
+    placed.x < beside &&
+    placed.x + size.exitW - PAD_X * 2 + SAFE_GAP > frames.entry.x &&
+    placed.y < frames.entry.y + size.entryH &&
+    placed.y + size.exitH > frames.entry.y;
+  const exitPos = !placed ? { x: beside, y: frames.entry.y } : clash ? { x: beside, y: placed.y } : placed;
+  const onDragging = (on: boolean) => {
+    // a pushed Exit starts the drag from where you see it
+    if (on && clash) useCanvas.getState().moveFrame('exit', exitPos);
+    setDragging(on);
+  };
   return (
     <>
-      <Frame ref={entryRef} side="entry" root={entry} pos={frames.entry} />
-      <Frame side="exit" root={exit} pos={exitPos} />
+      <Frame ref={entryRef} side="entry" root={entry} pos={frames.entry} onDragging={onDragging} />
+      <Frame ref={exitRef} side="exit" root={exit} pos={exitPos} onDragging={onDragging} glide={ready && !dragging} />
     </>
   );
 }
 
-function Frame({ side, root, pos, ref }: { side: Side; root: Group; pos: { x: number; y: number }; ref?: Ref<HTMLDivElement> }) {
+function Frame({ side, root, pos, ref, onDragging, glide = false }: { side: Side; root: Group; pos: { x: number; y: number }; ref?: Ref<HTMLDivElement>; onDragging: (v: boolean) => void; glide?: boolean }) {
   const { addCondition, selectFrame, moveFrame, openEditor, closeEditor, setLogic } = useCanvas.getState();
   const isSelected = useCanvas((s) => s.selectedFrame === side);
   const editor = useCanvas((s) => s.editor);
@@ -306,9 +334,16 @@ function Frame({ side, root, pos, ref }: { side: Side; root: Group; pos: { x: nu
     selectFrame(side);
     const zoom = useCanvas.getState().view.zoom;
     const start = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
-    const onMove = (ev: PointerEvent) =>
+    let moved = false;
+    const onMove = (ev: PointerEvent) => {
+      // a click with a shaky hand isn't a move
+      if (!moved && Math.hypot(ev.clientX - start.px, ev.clientY - start.py) < 4) return;
+      if (!moved) onDragging(true);
+      moved = true;
       moveFrame(side, { x: Math.round(start.x + (ev.clientX - start.px) / zoom), y: Math.round(start.y + (ev.clientY - start.py) / zoom) });
+    };
     const onUp = () => {
+      onDragging(false);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
     };
@@ -324,7 +359,7 @@ function Frame({ side, root, pos, ref }: { side: Side; root: Group; pos: { x: nu
   } as HTMLAttributes<HTMLDivElement>;
 
   return (
-    <div ref={ref} data-frame={side} className="absolute" style={{ left: pos.x - 20, top: pos.y - 16 }}>
+    <div ref={ref} data-frame={side} className={`absolute ${glide ? 'transition-[left,top] duration-200 ease-out motion-reduce:transition-none' : ''}`} style={{ left: pos.x - PAD_X, top: pos.y - PAD_Y }}>
       <div ref={setNodeRef}>
         <SectionShell
           side={side}
@@ -400,8 +435,8 @@ function useCanvasShortcuts() {
         if (!frame) return;
         const d = e.shiftKey ? 10 : 1;
         c.moveFrame(c.selectedFrame, {
-          x: frame.offsetLeft + 20 + (e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0),
-          y: frame.offsetTop + 16 + (e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0),
+          x: frame.offsetLeft + PAD_X + (e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0),
+          y: frame.offsetTop + PAD_Y + (e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0),
         });
       } else if (e.key === 'Escape' && (c.selected.length || c.selectedFrame) && !c.editor) {
         c.clearSelection();

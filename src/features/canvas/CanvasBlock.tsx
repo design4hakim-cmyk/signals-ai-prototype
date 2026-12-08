@@ -19,7 +19,7 @@ import { ArithmeticMenu, BlockMenu, IndicatorPicker, IndicatorSettings, MenuRow,
   (design/canvas-builder/COMPONENTS.md §5, §8).
     • A new block walks left to right: Indicator → Relation → Indicator or value.
     • Click the NAME to switch the indicator, the grey SETTINGS to edit them.
-    • +−× ÷ shows on hover / while editing; a set step shows as "× 1.5".
+    • + − × ÷ is in ⋯ ("Maths on EMA"); a set step shows on the block as "× 1.5".
     • Leave it half built and the missing field turns red; Update chart waits.
     • Only the open field gets the selected ring; the block itself doesn't change.
 */
@@ -59,7 +59,7 @@ function CustomBlock({ cond }: { cond: Condition }) {
       glow={glowing}
       keepControls={mine === 'more'}
       moreSlot={
-        <Popover floating align="right" open={mine === 'more'} onClose={closeEditor} trigger={<MoreButton open={mine === 'more'} label="Custom logic actions" onClick={() => (mine === 'more' ? closeEditor() : openEditor(cond.id, 'more'))} />}>
+        <Popover floating align="right" open={mine === 'more'} onClose={closeEditor} trigger={<MoreButton plain open={mine === 'more'} label="Custom logic actions" onClick={() => (mine === 'more' ? closeEditor() : openEditor(cond.id, 'more'))} />}>
           <MenuSurface width={240} label="Custom logic actions">
             <div className="flex flex-col p-1">
               <MenuRow shortcut="↵" onClick={open}>Open in code</MenuRow>
@@ -114,8 +114,14 @@ function Block({ cond: real, joinable, changed }: { cond: Condition; joinable: J
       keepControls={mine === 'more'}
       onToggleSelect={() => toggleSelect(cond.id)}
       moreSlot={
-        <Popover floating align="right" open={mine === 'more'} onClose={closeEditor} trigger={<MoreButton open={mine === 'more'} onClick={() => (mine === 'more' ? closeEditor() : openEditor(cond.id, 'more'))} />}>
+        <Popover floating align="right" open={mine === 'more'} onClose={closeEditor} trigger={<MoreButton plain open={mine === 'more'} onClick={() => (mine === 'more' ? closeEditor() : openEditor(cond.id, 'more'))} />}>
           <BlockMenu
+            maths={(['left', 'right'] as const).flatMap((w) => {
+              const o = cond[w];
+              if (o?.type !== 'indicator') return [];
+              const { name, args } = operandLabel(o);
+              return [{ name, detail: args || undefined, onClick: () => openEditor(cond.id, w === 'left' ? 'leftMath' : 'rightMath') }];
+            })}
             onShowInCode={inCode ? () => { closeEditor(); const ls = sourceMap(usePine.getState().code, { entry: useCanvas.getState().entry, exit: useCanvas.getState().exit }).get(cond.id); if (ls?.[0]) usePine.getState().goTo(ls[0]); } : undefined}
             onDuplicate={() => duplicate([cond.id])}
             onAddBelow={() => addBelow(cond.id)}
@@ -138,7 +144,7 @@ function Block({ cond: real, joinable, changed }: { cond: Condition; joinable: J
 /* ── Indicator / value field, with its settings and arithmetic ── */
 
 function OperandField({ cond, which, mine, editing }: { cond: Condition; which: 'left' | 'right'; mine: EditorPart | null; editing: boolean }) {
-  const { openEditor, closeEditor, setOperand, setMath } = useCanvas.getState();
+  const { openEditor, closeEditor, setOperand } = useCanvas.getState();
   const o = cond[which];
   const settings: EditorPart = which === 'left' ? 'leftSettings' : 'rightSettings';
   const math: EditorPart = which === 'left' ? 'leftMath' : 'rightMath';
@@ -176,48 +182,54 @@ function OperandField({ cond, which, mine, editing }: { cond: Condition; which: 
   }
 
   const { name, args } = operandLabel(o);
+  // One anchor for all three popovers, so opening one never changes the block's width
   return (
-    <>
-      <Popover floating open={mine === which} onClose={closeEditor} trigger={
-        <FieldAtom
-          kind={o.type === 'number' ? 'value' : 'operand'}
-          label={name}
-          detail={args || undefined}
-          open={mine === which || mine === settings}
-          onClick={() => toggle(which)}
-          onDetailClick={o.type === 'indicator' && inputFields(o.id).length ? () => toggle(settings) : undefined}
-        />
-      }>
-        {picker}
-      </Popover>
-      {mine === settings && o.type === 'indicator' && (
-        <Popover floating open onClose={closeEditor} trigger={<span />}>
-          <SettingsEditor cond={cond} which={which} operand={o} onClose={closeEditor} />
+    <Popover floating open={mine === math} onClose={closeEditor} trigger={
+      <span className="flex items-center gap-1">
+        <Popover floating open={mine === settings && o.type === 'indicator'} onClose={closeEditor} trigger={
+          <Popover floating open={mine === which} onClose={closeEditor} trigger={
+            <FieldAtom
+              kind={o.type === 'number' ? 'value' : 'operand'}
+              label={name}
+              detail={args || undefined}
+              open={mine === which || mine === settings}
+              onClick={() => toggle(which)}
+              onDetailClick={o.type === 'indicator' && inputFields(o.id).length ? () => toggle(settings) : undefined}
+            />
+          }>
+            {picker}
+          </Popover>
+        }>
+          {o.type === 'indicator' && <SettingsEditor cond={cond} which={which} operand={o} onClose={closeEditor} />}
         </Popover>
-      )}
-      <Popover floating open={mine === math} onClose={closeEditor} trigger={
-        o.math ? (
+        {o.math && (
           <button type="button" onClick={() => toggle(math)} title="Edit maths" className="rounded-tag">
             <MathChip>{mathLabel(o.math)}</MathChip>
           </button>
-        ) : editing || mine === math ? (
-          <FieldAtom kind="arithmetic" open={mine === math} onClick={() => toggle(math)} />
-        ) : (
-          // shown on hover of the block (CSS), so the row doesn't jump while editing
-          <span className="hidden group-hover/block:inline-flex">
-            <FieldAtom kind="arithmetic" onClick={() => toggle(math)} />
-          </span>
-        )
-      }>
-        <ArithmeticMenu
-          on={[name, args].filter(Boolean).join(' ')}
-          op={o.math?.op ?? '×'}
-          by={o.math ? fmtNum(o.math.value) : ''}
-          onChange={(op, by) => setMath(cond.id, which, { op, value: by })}
-          onRemove={o.math ? () => setMath(cond.id, which, null) : undefined}
-        />
-      </Popover>
-    </>
+        )}
+      </span>
+    }>
+      <MathEditor cond={cond} which={which} operand={o} />
+    </Popover>
+  );
+}
+
+/** Maths applies as you type; typing counts as one change. */
+function MathEditor({ cond, which, operand }: { cond: Condition; which: 'left' | 'right'; operand: Operand }) {
+  const { setMath } = useCanvas.getState();
+  const counted = useRef(false);
+  const { name, args } = operandLabel(operand);
+  return (
+    <ArithmeticMenu
+      on={[name, args].filter(Boolean).join(' ')}
+      op={operand.math?.op ?? '×'}
+      by={operand.math ? fmtNum(operand.math.value) : ''}
+      onChange={(op, by) => {
+        setMath(cond.id, which, { op, value: by }, !counted.current);
+        counted.current = true;
+      }}
+      onRemove={operand.math ? () => setMath(cond.id, which, null) : undefined}
+    />
   );
 }
 

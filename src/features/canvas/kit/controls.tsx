@@ -88,7 +88,7 @@ export function AddButton({ force, disabled = false, label, onClick }: { force?:
 
 /* ── ⋯ ─────────────────────────────────────────────────────────── */
 
-export function MoreButton({ force, open = false, disabled = false, label = 'More actions', onClick }: { force?: Force; open?: boolean; disabled?: boolean; label?: string; onClick?: () => void }) {
+export function MoreButton({ plain = false, force, open = false, disabled = false, label = 'More actions', onClick }: { /** no edge, for use inside a small toolbar */ plain?: boolean; force?: Force; open?: boolean; disabled?: boolean; label?: string; onClick?: () => void }) {
   const { state, props } = useButtonState(force, disabled);
   const look = open
     ? 'border-brand bg-brand-pressed-tint text-brand'
@@ -96,7 +96,9 @@ export function MoreButton({ force, open = false, disabled = false, label = 'Mor
       ? 'border-border-control bg-row-pressed text-text-secondary'
       : state.inter === 'hover'
         ? 'border-border-control bg-surface-selected text-text-secondary'
-        : 'border-border-control bg-surface text-text-secondary';
+        : plain
+          ? 'border-transparent text-text-secondary'
+          : 'border-border-control bg-surface text-text-secondary';
   return (
     <button
       type="button"

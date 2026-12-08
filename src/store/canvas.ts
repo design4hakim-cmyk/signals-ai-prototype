@@ -107,7 +107,7 @@ interface CanvasState extends StrategyTree {
   addBelow: (id: string) => void;
   setOperand: (id: string, which: 'left' | 'right', o: Operand) => void;
   setRelation: (id: string, r: Relation) => void;
-  setMath: (id: string, which: 'left' | 'right', m: MathStep | null) => void;
+  setMath: (id: string, which: 'left' | 'right', m: MathStep | null, counts?: boolean) => void;
   /** settings typed in the settings popover; `counts` = the first change of this edit */
   setParams: (id: string, which: 'left' | 'right', p: IndicatorParams, counts: boolean) => void;
   setLogic: (groupId: string, l: Logic) => void;
@@ -245,11 +245,13 @@ export const useCanvas = create<CanvasState>((set, get) => {
       updateCond(id, { relation }, `changed relation to ${relation} in ${describeCondition(c)}`, editor);
     },
 
-    setMath: (id, which, math) => {
+    // applies as you type: the box stays open, and typing counts as one change
+    setMath: (id, which, math, counts = true) => {
       const c = condOf(treeOf(get()), id);
       const o = c?.[which];
       if (!c || !o) return;
-      updateCond(id, { [which]: { ...o, math: math ?? undefined } }, `${math ? 'set' : 'removed'} arithmetic in ${describeCondition(c)}`, null);
+      const next = { ...c, [which]: { ...o, math: math ?? undefined }, copilot: false };
+      commit(replaceNode(treeOf(get()), id, next), `${math ? 'set' : 'removed'} arithmetic in ${describeCondition(c)}`, math ? {} : { editor: null }, counts ? 1 : 0);
     },
 
     setParams: (id, which, params, counts) => {
