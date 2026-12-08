@@ -88,13 +88,14 @@ const HEIGHT: Record<PanelSize, string> = {
   full: 'h-[calc(100%-var(--spacing-topbar)+1px)]',
 };
 
-const SIZES: { size: PanelSize; label: string; y: number }[] = [
-  { size: 'min', label: 'Minimize', y: 9.2 },
-  { size: 'half', label: 'Half height', y: 6.2 },
-  { size: 'full', label: 'Full height', y: 3.4 },
+const FRAME = 'M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5z';
+const SIZES: { size: PanelSize; label: string; d: string }[] = [
+  { size: 'min', label: 'Minimize', d: 'M5 18h14' },
+  { size: 'half', label: 'Half height', d: `${FRAME}M3.5 12h17` },
+  { size: 'full', label: 'Full height', d: FRAME },
 ];
 
-/** Minimize · half · full. Each icon is a small window, filled as much as the panel fills the screen. */
+/** Minimize · half · full. Thin line icons, like window controls: a line, a split panel, a whole panel. */
 function SizeSwitch({ size, onPick }: { size: PanelSize; onPick: (s: PanelSize) => void }) {
   return (
     <div role="radiogroup" aria-label="Panel size" className={`${bar.track} shrink-0`}>
@@ -109,11 +110,10 @@ function SizeSwitch({ size, onPick }: { size: PanelSize; onPick: (s: PanelSize) 
             aria-label={o.label}
             title={o.label}
             onClick={() => onPick(o.size)}
-            className={`${bar.tab} w-6 justify-center ${on ? 'bg-surface text-text-primary shadow-segment' : 'text-text-tertiary hover:text-text-primary'}`}
+            className={`${bar.tab} w-6 justify-center ${on ? 'bg-surface text-text-secondary shadow-segment' : 'text-text-tertiary hover:text-text-secondary'}`}
           >
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              <rect x="1.6" y="1.6" width="10.8" height="10.8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              <rect x="3.4" y={o.y} width="7.2" height={10.6 - o.y} rx="0.5" fill="currentColor" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={o.d} />
             </svg>
           </button>
         );
