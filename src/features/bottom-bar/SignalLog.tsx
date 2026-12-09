@@ -43,23 +43,24 @@ export function SignalLog() {
     <div className="flex h-full flex-col pb-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-label text-text-tertiary">
-          {trades.length} trades · {open} open · {applied.instrument} {applied.chartData.kind === 'spot' ? 'Spot' : ''} {applied.timeframe} · {applied.period}
+          {trades.length} trades · {open} open
+          <span className="@max-[620px]:hidden"> · {applied.instrument} {applied.chartData.kind === 'spot' ? 'Spot' : ''} {applied.timeframe} · {applied.period}</span>
         </span>
-        <button type="button" onClick={exportCsv} className="h-7 rounded-segment-item border border-border-control bg-surface px-2.5 text-label font-medium hover:bg-surface-hover">
+        <button type="button" onClick={exportCsv} className="h-7 rounded-chip border border-border-control bg-surface px-2.5 text-label font-medium hover:bg-surface-hover">
           Export CSV
         </button>
       </div>
       <div ref={scroller} className="min-h-0 grow overflow-auto rounded-control border border-border-subtle">
-        <table className="w-full border-collapse text-label">
+        <table className="w-full border-separate border-spacing-0 text-label whitespace-nowrap">
           <thead className="sticky top-0 z-10 text-left text-[11px] text-text-tertiary [&_th]:bg-surface">
             <tr>
-              <th colSpan={3} className="border-b border-border-subtle px-3 pt-2 font-semibold text-buy-text">ENTRY</th>
-              <th colSpan={3} className="border-b border-l border-border-subtle px-3 pt-2 font-semibold text-sell-text">EXIT</th>
-              <th colSpan={2} className="border-b border-l border-border-subtle px-3 pt-2 font-semibold">RESULT</th>
+              <th colSpan={3} className="px-3 pt-[7px] text-[10.5px] tracking-[0.06em] font-semibold text-buy-text">ENTRY</th>
+              <th colSpan={3} className="border-l border-border-subtle px-3 pt-[7px] text-[10.5px] tracking-[0.06em] font-semibold text-sell-text">EXIT</th>
+              <th colSpan={2} className="border-l border-border-subtle px-3 pt-[7px] text-[10.5px] tracking-[0.06em] font-semibold">RESULT</th>
             </tr>
             <tr className="font-normal">
               {['Time', 'Price', 'Signal', 'Time', 'Price', 'Signal', 'Points', 'Held'].map((h, i) => (
-                <th key={i} className={`border-b border-border-subtle px-3 py-1.5 font-medium ${i === 3 || i === 6 ? 'border-l' : ''}`}>{h}</th>
+                <th key={i} className={`border-b border-border-subtle px-3 pt-px pb-1.5 font-medium ${i === 3 || i === 6 ? 'border-l' : ''}`}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -67,25 +68,25 @@ export function SignalLog() {
             {rows.map((t, i) => {
               const pts = t.exitPrice !== null ? t.exitPrice - t.entryPrice : null;
               return (
-                <tr key={i} className="border-b border-border-subtle last:border-0 hover:bg-surface-hover">
+                <tr key={i} className="hover:bg-surface-hover last:[&>td]:border-b-0 [&>td]:border-b [&>td]:border-border-subtle">
                   <Cell time={t.entryTime} />
-                  <td className="px-3 py-2 tabular-nums">{fmtPrice(t.entryPrice)}</td>
-                  <td className="px-3 py-2 text-text-tertiary">{ENTRY_SIGNAL}</td>
+                  <td className="px-3 py-[5px] tabular-nums">{fmtPrice(t.entryPrice)}</td>
+                  <td className="px-3 py-[5px] text-text-tertiary">{ENTRY_SIGNAL}</td>
                   {t.exitTime !== null ? (
                     <>
                       <Cell time={t.exitTime} sameDay={fmtDate(t.exitTime) === fmtDate(t.entryTime)} border />
-                      <td className="px-3 py-2 tabular-nums">{fmtPrice(t.exitPrice!)}</td>
-                      <td className="px-3 py-2 text-text-tertiary">{EXIT_SIGNAL}</td>
+                      <td className="px-3 py-[5px] tabular-nums">{fmtPrice(t.exitPrice!)}</td>
+                      <td className="px-3 py-[5px] text-text-tertiary">{EXIT_SIGNAL}</td>
                     </>
                   ) : (
-                    <td colSpan={3} className="border-l border-border-subtle px-3 py-2">
+                    <td colSpan={3} className="border-l border-border-subtle px-3 py-[5px]">
                       <b className="font-semibold">Open</b> <span className="text-text-tertiary">· Waiting for exit signal</span>
                     </td>
                   )}
-                  <td className={`border-l border-border-subtle px-3 py-2 font-semibold tabular-nums ${pts === null ? 'text-text-subtle' : pts >= 0 ? 'text-pnl-up' : 'text-pnl-down'}`}>
+                  <td className={`border-l border-border-subtle px-3 py-[5px] font-semibold tabular-nums ${pts === null ? 'text-text-subtle' : pts >= 0 ? 'text-pnl-up' : 'text-pnl-down'}`}>
                     {pts === null ? '—' : fmtSigned(pts)}
                   </td>
-                  <td className="px-3 py-2 text-text-tertiary">{t.exitTime !== null ? fmtHeld(t.exitTime - t.entryTime) : '—'}</td>
+                  <td className="px-3 py-[5px] text-text-tertiary">{t.exitTime !== null ? fmtHeld(t.exitTime - t.entryTime) : '—'}</td>
                 </tr>
               );
             })}
@@ -98,7 +99,7 @@ export function SignalLog() {
 
 function Cell({ time, sameDay, border }: { time: number; sameDay?: boolean; border?: boolean }) {
   return (
-    <td className={`px-3 py-2 ${border ? 'border-l border-border-subtle' : ''}`}>
+    <td className={`px-3 py-[5px] ${border ? 'border-l border-border-subtle' : ''}`}>
       <span className="block font-medium tabular-nums">{fmtTime(time)}</span>
       {!sameDay && <span className="block text-[11px] text-text-subtle">{fmtDate(time)}</span>}
     </td>

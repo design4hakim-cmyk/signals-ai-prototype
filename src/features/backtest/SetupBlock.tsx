@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Popover } from '@/components/ui/Popover';
+import { ScrollRow } from '@/components/ui/ScrollRow';
 import { isComplete, useBacktest, type Setup } from '@/store/backtest';
 import { useStrategy } from '@/store/strategy';
 import { AddSetupPopover, ConfirmRemove, SetupMenu } from './SetupPopovers';
@@ -51,11 +52,11 @@ function TabRow() {
           <span className="mx-1 h-5 w-px bg-border-control" />
         </>
       )}
-      <div className="flex min-w-0 items-center overflow-x-auto">
+      <ScrollRow className="items-center" markerClass="bottom-1">
         {setups.map((s) => (
           <SetupTab key={s.id} setup={s} />
         ))}
-      </div>
+      </ScrollRow>
       <Popover
         open={adding}
         onClose={() => setAdding(false)}
@@ -108,7 +109,9 @@ function SetupTab({ setup }: { setup: Setup }) {
     ) : null;
 
   return (
+    // floating: the tabs scroll sideways, which would cut the popup off
     <Popover
+      floating
       open={confirm}
       onClose={() => setConfirm(false)}
       trigger={
@@ -135,11 +138,11 @@ function SetupTab({ setup }: { setup: Setup }) {
 /** The only button that runs. Filled blue only when there's something to run. */
 function RunButton() {
   const { setups, run, runBacktests, cancelRun, strategyChange } = useBacktest();
-  const filled = 'h-8 rounded-control border border-brand bg-brand px-3.5 text-body font-medium text-text-on-brand hover:bg-brand-hover';
+  const filled = 'h-8 shrink-0 whitespace-nowrap rounded-control border border-brand bg-brand px-3.5 text-body font-medium text-text-on-brand hover:bg-brand-hover';
 
   if (run)
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
         <span className="flex h-8 items-center gap-2 px-1 text-body font-medium text-forward-text">
           <span className="size-3 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           Updating {Math.min(run.done + 1, run.total)} of {run.total}
@@ -177,7 +180,7 @@ function RunButton() {
     );
   if (!setups.length) return null;
   return (
-    <span className="flex h-8 items-center gap-1.5 px-2 text-body text-text-tertiary">
+    <span className="flex h-8 shrink-0 items-center gap-1.5 px-2 text-body whitespace-nowrap text-text-tertiary">
       <span className="text-buy">✓</span> Up to date
     </span>
   );
@@ -300,12 +303,14 @@ function Header({ setup }: { setup: Setup }) {
       </Popover>
       <span className="h-5 w-px shrink-0 bg-border-control" />
       {/* chips scroll sideways, never cut */}
-      <div aria-label="Setup details" className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-6">
+      <div className="min-w-0 flex-1">
+        <ScrollRow label="Setup details" className="gap-1.5">
         {chips.map((c) => (
-          <span key={c} className="flex h-6 shrink-0 items-center rounded-[5px] bg-chip-neutral px-2 text-hint whitespace-nowrap text-text-secondary">
+          <span key={c} className="flex h-6 shrink-0 items-center rounded-tag bg-chip-neutral px-2 text-hint whitespace-nowrap text-text-secondary">
             {c}
           </span>
         ))}
+        </ScrollRow>
       </div>
       <button type="button" onClick={() => toggleExpanded(setup.id)} className="flex shrink-0 items-center gap-1 text-body font-medium text-brand">
         {setup.expanded ? 'Collapse' : 'Expand'}

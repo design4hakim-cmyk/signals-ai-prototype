@@ -7,12 +7,13 @@ import type { Limits } from '@/lib/signals';
   Workspace store = what we trade + what the chart shows.
 
   Key rule from the bottom-bar sheet (K12):
-  any change to instrument, chart data, timeframe, period or the strategy
+  any change to chart data, timeframe, period or the strategy
   PAUSES the chart. Nothing recalculates by itself — the user presses
   "Update chart". So we keep two copies:
     • the current choices (what the bar shows)
     • `applied` (what the chart was last drawn with)
-  Limits are different: they apply right away.
+  Limits and the instrument are different: they apply right away. The instrument can be
+  changed in the context bar or above the chart; both always show the same one.
 */
 
 export interface ChartInputs {
@@ -25,6 +26,8 @@ export interface ChartInputs {
 
 export type ChartStatus = 'current' | 'updating' | 'updated' | 'error';
 
+export type PanelSize = 'min' | 'half' | 'full';
+
 interface WorkspaceState extends ChartInputs {
   applied: ChartInputs;
   pendingChanges: number;
@@ -35,7 +38,8 @@ interface WorkspaceState extends ChartInputs {
   limits: Limits;
 
   bottomTab: 'chart' | 'signals';
-  panelOpen: boolean;
+  /** chart / signal log: just the bar, half (default), or up to the top nav */
+  panelSize: PanelSize;
 
   setInstrument: (v: Instrument) => void;
   setChartData: (v: ChartData) => void;
@@ -45,7 +49,7 @@ interface WorkspaceState extends ChartInputs {
   updateChart: (current: { entries: number; exits: number }) => void;
   setLimits: (l: Partial<Limits>) => void;
   setBottomTab: (t: 'chart' | 'signals') => void;
-  togglePanel: () => void;
+  setPanelSize: (s: PanelSize) => void;
   set: (patch: Partial<WorkspaceState>) => void;
 }
 
@@ -79,13 +83,21 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     failNextUpdate: false,
     limits: { openAtOnce: 1, perDay: 3 },
     bottomTab: 'chart',
-    panelOpen: true,
+    panelSize: 'half',
 
     // Switching instrument keeps chart data unless it can't be used (Perpetual on NIFTY → Spot)
+    // and redraws the chart at once. Other changes that are waiting keep waiting.
     setInstrument: (instrument) =>
-      change({
-        instrument,
-        chartData: unavailableReason(get().chartData.kind, instrument) ? { kind: 'spot' } : get().chartData,
+      set((s) => {
+        if (instrument === s.instrument) return s;
+        const usable = (cd: ChartData): ChartData => (unavailableReason(cd.kind, instrument) ? { kind: 'spot' } : cd);
+        return {
+          instrument,
+          chartData: usable(s.chartData),
+          applied: { ...s.applied, instrument, chartData: usable(s.applied.chartData) },
+          chartStatus: s.chartStatus === 'updated' ? 'current' : s.chartStatus,
+          previousCounts: null, // the +12 pills compared the old instrument
+        };
       }),
     setChartData: (chartData) => change({ chartData }),
     setTimeframe: (timeframe) => change({ timeframe }),
@@ -112,8 +124,9 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
     },
 
     setLimits: (l) => set((s) => ({ limits: { ...s.limits, ...l } })),
-    setBottomTab: (bottomTab) => set({ bottomTab, panelOpen: true }),
-    togglePanel: () => set((s) => ({ panelOpen: !s.panelOpen })),
+    // a minimized panel opens to half; an open one keeps its size
+    setBottomTab: (bottomTab) => set((s) => ({ bottomTab, panelSize: s.panelSize === 'min' ? 'half' : s.panelSize })),
+    setPanelSize: (panelSize) => set({ panelSize }),
     set: (patch) => set(patch),
   };
 });

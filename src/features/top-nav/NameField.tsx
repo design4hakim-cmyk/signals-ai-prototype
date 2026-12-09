@@ -1,3 +1,4 @@
+import { bar } from '@/components/ui/barControl';
 import { useState } from 'react';
 import { useStrategy } from '@/store/strategy';
 
@@ -38,9 +39,7 @@ export function NameField() {
       type="button"
       title={st.saved ? `${label} · click to rename` : label}
       onClick={() => st.saved && setRenaming(true)}
-      className={`max-w-[300px] min-w-0 truncate text-left text-title font-semibold ${
-        st.name ? 'text-text-primary' : 'text-text-muted'
-      } ${st.saved ? 'cursor-text rounded-chip px-1 hover:bg-surface-hover' : 'cursor-default'}`}
+      className={`max-w-[300px] min-w-0 truncate text-left text-body-lg font-semibold text-text-primary outline-none focus-visible:shadow-focus-ring ${st.saved ? 'cursor-text rounded-chip px-1 hover:bg-surface-hover' : 'cursor-default'}`}
     >
       {label}
     </button>
@@ -66,7 +65,7 @@ function NameInput({
   const valid = trimmed.length > 0 && !duplicate;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <input
         autoFocus
         aria-label="Strategy name"
@@ -78,7 +77,7 @@ function NameInput({
           if (e.key === 'Enter' && valid) onSubmit(trimmed);
           if (e.key === 'Escape') onCancel();
         }}
-        className={`h-[30px] w-[260px] rounded-segment-item border px-2.5 font-sans text-body font-semibold outline-none ${
+        className={`h-control-xs w-[260px] min-w-0 shrink rounded-chip border px-2.5 font-sans text-chip font-medium outline-none ${
           duplicate ? 'border-sell' : 'border-brand'
         }`}
       />
@@ -90,11 +89,12 @@ function NameInput({
             type="button"
             disabled={!valid}
             onClick={() => onSubmit(trimmed)}
-            className="h-[30px] rounded-segment-item border border-brand bg-surface px-3 text-body font-medium text-brand disabled:border-border-control disabled:text-text-disabled"
+            // narrow builder: Enter saves, Esc cancels
+            className={`${bar.button} ${bar.outlined} @max-[820px]:hidden disabled:border-border-control disabled:text-text-disabled`}
           >
             {submitLabel}
           </button>
-          <button type="button" onClick={onCancel} className="text-body text-text-tertiary hover:text-text-primary">
+          <button type="button" onClick={onCancel} className="shrink-0 rounded-chip text-chip text-text-tertiary @max-[820px]:hidden outline-none hover:text-text-primary focus-visible:shadow-focus-ring">
             Cancel
           </button>
         </>

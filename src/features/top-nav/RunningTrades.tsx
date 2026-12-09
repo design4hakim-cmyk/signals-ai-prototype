@@ -14,7 +14,8 @@ export function RunningTrades() {
   const live = useStrategy((s) => s.liveTrades);
   if (!fwd.length && !live.length) return null;
   return (
-    <div className="flex items-center gap-2.5">
+    // no room in a very narrow builder: the My Strategies row shows the same counts
+    <div className="flex items-center gap-2 @max-[620px]:hidden">
       {fwd.length > 0 && <Chip kind="forward" trades={fwd} />}
       {live.length > 0 && <Chip kind="live" trades={live} />}
     </div>
@@ -40,14 +41,16 @@ function Chip({ kind, trades }: { kind: 'forward' | 'live'; trades: RunningTrade
           aria-haspopup="menu"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className={`flex h-[30px] shrink-0 items-center gap-1.5 rounded-segment-item border pr-2 pl-2.5 text-[12.5px] font-semibold ${
+          className={`flex h-control-xs shrink-0 items-center gap-1.5 rounded-chip border pr-2 pl-2.5 text-chip font-medium outline-none focus-visible:shadow-focus-ring ${
             kind === 'forward'
               ? 'border-forward-border bg-forward-bg text-forward-text'
               : 'border-live-border bg-live-bg text-live-text'
           }`}
         >
-          {kind === 'live' && <span className="size-[7px] rounded-full bg-buy" />}
-          {label}
+          {kind === 'live' && <span className="size-1.5 rounded-full bg-buy" />}
+          {/* short form when the builder is narrow, e.g. with My Strategies pinned */}
+          <span className="@max-[980px]:hidden">{label}</span>
+          <span className="hidden @max-[980px]:inline">{kind === 'forward' ? `${trades.length} FT` : label}</span>
           <span className={`transition-transform ${open ? 'rotate-180' : ''}`}>
             <ChevronDownIcon size={11} />
           </span>

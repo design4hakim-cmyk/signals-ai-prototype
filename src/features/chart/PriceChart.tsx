@@ -3,19 +3,17 @@ import {
   CandlestickSeries,
   ColorType,
   createChart,
-  createSeriesMarkers,
-  type SeriesMarker,
-  type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
 import type { Trade } from '@/lib/signals';
 import type { Candle } from '@/types/market';
+import { signalMarks, type SignalMark } from './signalMarks';
 
 /*
   TradingView Lightweight Charts wrapped as a React component.
   The library draws on its own <canvas>, so we read our token values
   from CSS and pass them in. Change a token → the chart follows.
-  Entries = green ▲ under the candle, exits = red ▼ above it.
+  Entries = green arrow + "Entry" chip under the candle, exits = red arrow + "Exit" chip above it (signalMarks.ts).
 */
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -38,7 +36,7 @@ export function PriceChart({ candles, trades }: { candles: Candle[]; trades?: Tr
         attributionLogo: false,
       },
       grid: { vertLines: { visible: false }, horzLines: { color: token('--color-chart-grid') } },
-      rightPriceScale: { borderColor: token('--color-border-subtle') },
+      rightPriceScale: { borderColor: token('--color-border-subtle'), scaleMargins: { top: 0.05, bottom: 0.05 } },
       timeScale: { borderColor: token('--color-border-subtle'), timeVisible: true, barSpacing: 10 },
       crosshair: { mode: 0 },
     });
@@ -53,14 +51,25 @@ export function PriceChart({ candles, trades }: { candles: Candle[]; trades?: Tr
     series.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
 
     if (trades?.length) {
-      const markers: SeriesMarker<Time>[] = [];
+      const indexAt = new Map(candles.map((c, i) => [c.time, i]));
+      const marks: SignalMark[] = [];
+      const add = (time: number, kind: SignalMark['kind']) => {
+        const index = indexAt.get(time);
+        if (index !== undefined) marks.push({ time: time as UTCTimestamp, index, kind, price: candles[index][kind === 'entry' ? 'low' : 'high'] });
+      };
       for (const t of trades) {
-        markers.push({ time: t.entryTime as UTCTimestamp, position: 'belowBar', color: buy, shape: 'arrowUp', size: 0.8 });
-        if (t.exitTime !== null)
-          markers.push({ time: t.exitTime as UTCTimestamp, position: 'aboveBar', color: sell, shape: 'arrowDown', size: 0.8 });
+        add(t.entryTime, 'entry');
+        if (t.exitTime !== null) add(t.exitTime, 'exit');
       }
-      markers.sort((a, b) => (a.time as number) - (b.time as number));
-      createSeriesMarkers(series, markers);
+      marks.sort((a, b) => (a.time as number) - (b.time as number));
+      series.attachPrimitive(
+        signalMarks(chart, series, candles, marks, {
+          entry: { arrow: buy, bg: token('--color-chip-buy-bg'), text: token('--color-chip-buy-text') },
+          exit: { arrow: sell, bg: token('--color-chip-sell-bg'), text: token('--color-chip-sell-text') },
+          font: `500 10.5px ${token('--font-sans')}`,
+          radius: parseFloat(token('--radius-tag')),
+        }),
+      );
     }
 
     chart.timeScale().scrollToRealTime();
