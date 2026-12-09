@@ -58,11 +58,6 @@ export function BottomPanel() {
               {bottomTab === 'chart' ? <PriceChart candles={candles} trades={signals?.trades} /> : <SignalLog />}
             </div>
           </div>
-          {paused && chartStatus !== 'updating' && (
-            <span className="absolute top-1.5 left-1/2 -translate-x-1/2 rounded-chip border border-border-control bg-surface px-2.5 py-1 whitespace-nowrap text-label font-medium text-text-secondary shadow-segment">
-              Showing your last update{pendingChanges > 0 && <span className="@max-[620px]:hidden">{` · ${pendingChanges} change${pendingChanges > 1 ? 's' : ''} since`}</span>}
-            </span>
-          )}
         </div>
       )}
 
@@ -212,7 +207,9 @@ function Tabs() {
   );
 }
 
-/** The one way to refresh. Outlined, with how many changes are waiting. */
+const CHIP = 'flex h-6 shrink-0 items-center gap-1 rounded-chip px-2 text-label font-medium whitespace-nowrap outline-none focus-visible:shadow-focus-ring';
+
+/** The one way to refresh: a small blue-tint chip with how many changes are waiting. */
 function UpdateChart() {
   const { signals } = useAppliedChart();
   const { pendingChanges, chartStatus, updateChart } = useWorkspace();
@@ -221,8 +218,8 @@ function UpdateChart() {
 
   if (chartStatus === 'updating')
     return (
-      <span className={`${bar.button} border-brand bg-surface text-brand`}>
-        <span className="size-3 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+      <span className={`${CHIP} bg-brand-tint text-brand-text`}>
+        <span className="size-2.5 animate-spin rounded-full border-[1.5px] border-brand border-t-transparent" />
         Updating chart…
       </span>
     );
@@ -239,9 +236,7 @@ function UpdateChart() {
   if (unfinished)
     return (
       <span className="flex items-center gap-2.5">
-        <button type="button" disabled className={`${bar.button} cursor-not-allowed border-transparent bg-surface-disabled text-text-disabled`}>
-          Update chart
-        </button>
+        <span className={`${CHIP} bg-surface-disabled text-text-disabled`}>Update chart</span>
         <span className={bar.label}>
           Finish {unfinished.side === 'exit' ? 'exit ' : ''}condition {unfinished.number} first
         </span>
@@ -252,12 +247,12 @@ function UpdateChart() {
     <button
       type="button"
       onClick={() => updateChart(counts)}
-      className={`${bar.button} ${bar.outlined}`}
+      title={`${pendingChanges} change${pendingChanges > 1 ? 's' : ''} since the chart was drawn`}
+      // a quiet chip: the faded chart already says it's out of date
+      className={`${CHIP} bg-brand-tint text-brand-text hover:bg-brand-pressed-tint`}
     >
-      <span>Update<span className="@max-[620px]:hidden"> chart</span></span>
-      <span className="rounded-tag bg-brand-tint px-1.5 text-[11px] font-semibold">
-        {pendingChanges}<span className="@max-[820px]:hidden"> change{pendingChanges > 1 ? 's' : ''}</span>
-      </span>
+      Update<span className="@max-[620px]:hidden"> chart</span>
+      <span className="text-brand-text/70 tabular-nums">· {pendingChanges}</span>
     </button>
   );
 }

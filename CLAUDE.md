@@ -69,7 +69,7 @@ src/
 ```
 
 ## Behaviour already decided (keep consistent)
-- **Chart pauses on any change** (strategy, chart data, timeframe, period). Only **Update chart · N changes** refreshes it. Limits apply instantly, and so does the **instrument** (decided 8 Dec): change it in the context bar or by its name above the chart, both stay in sync. (`applied` vs current inputs in `store/workspace.ts`.)
+- **Chart pauses on any change** (strategy, chart data, timeframe, period). Only the **Update chart · N** chip in the bottom bar refreshes it; the chart just fades, with no banner on it (decided 9 Dec). Limits apply instantly, and so does the **instrument** (decided 8 Dec): change it in the context bar or by its name above the chart, both stay in sync. (`applied` vs current inputs in `store/workspace.ts`.)
 - Trade button is filled only when backtest results are current; otherwise outlined.
 - Editing a setup outdates only that tab; a change on Build outdates every setup that ran.
 - Run status and saved status never share a button (Run lives in the tab row, Save/Update setup in the header).
