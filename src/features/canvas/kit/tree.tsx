@@ -188,8 +188,14 @@ export function SectionShell({ side, word = 'All of', children, selected = false
         </div>
       )}
       {editor && !rows.length && (
-        <div className="flex">
-          <KitButton variant="outlined" onClick={onAdd}>+ Add {title} Condition</KitButton>
+        // the same dot and line as a filled section, ending at the button
+        <div className="flex flex-col items-start">
+          <span aria-hidden="true" className="size-[11px] rounded-full border border-line-node bg-surface" />
+          <div className="relative ml-[5px] flex items-center pt-2 pl-4">
+            <span aria-hidden="true" className={`${LINE} top-0 bottom-[calc(50%-4px)] left-0 w-px`} />
+            <span aria-hidden="true" className={`${LINE} bottom-[calc(50%-4px)] left-0 h-px w-4`} />
+            <KitButton variant="outlined" onClick={onAdd}>+ Add {title} Condition</KitButton>
+          </div>
         </div>
       )}
     </section>
