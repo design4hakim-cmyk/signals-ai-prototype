@@ -228,8 +228,6 @@ export const CopilotBadge = () => (
   </span>
 );
 
-/** Changed since the last chart update (editor only). */
-export const ChangedDot = () => <span aria-label="Changed since update" className="block size-2 rounded-full bg-brand" />;
 
 export const ErrorIcon = ({ size = 12 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">

@@ -10,7 +10,7 @@ import { EDITOR_COLS, FORCE } from './states';
 const meta: Meta = { title: 'Canvas builder/5 Condition block', parameters: { layout: 'fullscreen' } };
 export default meta;
 
-const LOOKS = ['Normal', 'Error', 'Copilot', 'Changed since update', 'Disabled'] as const;
+const LOOKS = ['Normal', 'Error', 'Copilot', 'Disabled'] as const;
 
 /** Every own look × every editor state. */
 export const StateMatrix: StoryObj = {
@@ -38,7 +38,7 @@ export const StateMatrix: StoryObj = {
               </ConditionBlock>
             );
           return (
-            <ConditionBlock look={row === 'Copilot' ? 'copilot' : 'normal'} changed={row === 'Changed since update'} label="RSI" selected={f.selected} force={f}>
+            <ConditionBlock look={row === 'Copilot' ? 'copilot' : 'normal'} label="RSI" selected={f.selected} force={f}>
               <RsiFields />
             </ConditionBlock>
           );

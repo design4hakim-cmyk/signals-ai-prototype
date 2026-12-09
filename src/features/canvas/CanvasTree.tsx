@@ -1,5 +1,5 @@
 import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core';
-import { useContext, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Popover } from '@/components/ui/Popover';
 import { findNode, heightOf, isInside, levelOf, MAX_DEPTH } from '@/lib/conditions';
@@ -13,7 +13,7 @@ import { DragHandle, MoreButton } from './kit/controls';
 import { GroupMenu, LogicMenu } from './kit/menus';
 import { LogicGroup } from './kit/tree';
 import { useDragState } from './dragState';
-import { ChangedContext, LOGIC_OF, WORD } from './shared';
+import { LOGIC_OF, WORD } from './shared';
 
 /*
   The condition tree on the real canvas: rows on a rail, groups as dashed boxes
@@ -41,9 +41,8 @@ function Row({ node, parentId, index, children }: { node: StrategyNode; parentId
 function CondRow({ id, parentId }: { id: string; parentId: string }) {
   const cond = useCanvas((s) => findNode(s.entry, id) ?? findNode(s.exit, id));
   const joinable = useJoinable(id, parentId);
-  const changed = useContext(ChangedContext).has(id);
   if (!cond || cond.kind !== 'cond') return null;
-  return <CanvasBlock cond={cond} joinable={joinable.joinable} changed={changed} />;
+  return <CanvasBlock cond={cond} joinable={joinable.joinable} />;
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ChangedDot, Checkbox, CopilotBadge, DragHandle, KitButton, Message, MoreButton, AddButton, type KitButtonVariant } from '../controls';
+import { Checkbox, CopilotBadge, DragHandle, KitButton, Message, MoreButton, AddButton, type KitButtonVariant } from '../controls';
 import { Board, Matrix, Tile, Wrap } from './Matrix';
 
 /* Atoms sheet §3: buttons, icon controls, checkbox, badges and messages. */
@@ -82,7 +82,6 @@ export const BadgesAndMessages: StoryObj = {
     <Board title="Badges and messages">
       <Wrap gap={10}>
         <Tile label="Added by Copilot"><CopilotBadge /></Tile>
-        <Tile label="Changed since update · editor only"><ChangedDot /></Tile>
         <Tile label="Error message"><Message tone="error">Finish this condition to update the chart</Message></Tile>
         <Tile label="Success message"><Message tone="success">Condition complete</Message></Tile>
       </Wrap>

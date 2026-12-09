@@ -71,7 +71,7 @@ export const EditorVsPreview: StoryObj = {
           <EditorModeContext.Provider key={mode} value={mode}>
             <Tile label={mode === 'editor' ? 'Editor mode' : 'Preview mode'}>
               <div className="flex flex-col gap-3">
-                <EmaCross changed />
+                <EmaCross />
                 <Rsi selected />
                 <Rsi look="copilot" force={{ inter: 'hover' }} />
                 <HalfBuilt />

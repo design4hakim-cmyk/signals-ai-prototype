@@ -14,11 +14,11 @@ import {
   type DragMoveEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
 import { Popover } from '@/components/ui/Popover';
-import { findNode, findParent, fitsIn, flatConditions, heightOf, isInside, levelOf, MAX_DEPTH, TOO_DEEP } from '@/lib/conditions';
+import { findNode, findParent, fitsIn, heightOf, isInside, levelOf, MAX_DEPTH, TOO_DEEP } from '@/lib/conditions';
 import { useCanvas } from '@/store/canvas';
-import type { Condition, Group, Side, StrategyTree } from '@/types/strategy';
+import type { Group, Side, StrategyTree } from '@/types/strategy';
 import { useCopilot } from '@/store/copilot';
 import { lineRanges } from '@/lib/pineParse';
 import { usePine } from '@/store/pine';
@@ -29,7 +29,7 @@ import { FieldAtom } from './kit/atoms';
 import { CONTROLS_WIDTH } from './kit/ConditionBlock';
 import { LogicMenu } from './kit/menus';
 import { CanvasToast, SectionShell, SelectionBar } from './kit/tree';
-import { ChangedContext, LOGIC_OF, WORD } from './shared';
+import { LOGIC_OF, WORD } from './shared';
 import { useSmartAnimate } from './useSmartAnimate';
 import { MAX_ZOOM, MIN_ZOOM, useViewport } from './useViewport';
 
@@ -63,18 +63,6 @@ const SAFE_GAP = CONTROLS_WIDTH + PAD_X;
 
 interface Marquee { x: number; y: number; w: number; h: number }
 
-/** Conditions that differ from the version the chart was last drawn with (the blue dot). */
-function useChangedIds() {
-  const entry = useCanvas((s) => s.entry);
-  const exit = useCanvas((s) => s.exit);
-  const applied = useCanvas((s) => s.applied);
-  return useMemo(() => {
-    const sig = (c: Condition) => JSON.stringify([c.left, c.relation, c.right]);
-    const before = new Map([...flatConditions(applied.entry), ...flatConditions(applied.exit)].map((c) => [c.id, sig(c)]));
-    return new Set([...flatConditions(entry), ...flatConditions(exit)].filter((c) => before.get(c.id) !== sig(c)).map((c) => c.id));
-  }, [entry, exit, applied]);
-}
-
 const tree = (): StrategyTree => ({ entry: useCanvas.getState().entry, exit: useCanvas.getState().exit });
 
 export function StrategyCanvas() {
@@ -85,7 +73,6 @@ export function StrategyCanvas() {
   const codeOnly = useCanvas((s) => s.codeOnly);
   const view = useCanvas((s) => s.view);
   const activeId = useDragState((s) => s.activeId);
-  const changed = useChangedIds();
   const [marquee, setMarquee] = useState<Marquee | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -160,7 +147,6 @@ export function StrategyCanvas() {
 
   return (
     <section aria-label="Strategy canvas" className="relative min-h-0 grow overflow-hidden">
-      <ChangedContext.Provider value={changed}>
         <DndContext
           sensors={sensors}
           collisionDetection={smallestUnderPointer}
@@ -198,7 +184,6 @@ export function StrategyCanvas() {
             )}
           </DragOverlay>
         </DndContext>
-      </ChangedContext.Provider>
 
       {/* Bottom of the canvas: toast and selection bar — white, same surface as popovers */}
       <div className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 [&>*]:pointer-events-auto">

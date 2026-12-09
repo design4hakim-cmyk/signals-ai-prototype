@@ -74,7 +74,7 @@ export const ManyConditions: StoryObj = {
   ),
 };
 
-/** Editor: selected, hovered Copilot, changed and incomplete blocks. Preview drops every ring, checkbox, ⋯, ⋮⋮, + and dot. */
+/** Editor: selected, hovered Copilot and incomplete blocks. Preview drops every ring, checkbox, ⋯, ⋮⋮ and +. */
 export const EditorVsPreview: StoryObj = {
   render: () => (
     <Board title="Editor vs Preview" note="Same strategy, same component states; only the editor layer differs.">
@@ -83,7 +83,7 @@ export const EditorVsPreview: StoryObj = {
           <EditorModeContext.Provider key={mode} value={mode}>
             <Tile label={mode === 'editor' ? 'Editor mode' : 'Preview mode'}>
               <SectionShell side="entry">
-                <EmaCross changed />
+                <EmaCross />
                 <Rsi look="copilot" force={{ inter: 'hover' }} />
                 <LogicGroup word="Any of">
                   <CloseAboveMa selected />

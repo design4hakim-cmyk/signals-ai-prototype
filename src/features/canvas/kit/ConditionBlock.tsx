@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ChangedDot, Checkbox, CopilotBadge, DragHandle, Message, MoreButton } from './controls';
+import { Checkbox, CopilotBadge, DragHandle, Message, MoreButton } from './controls';
 import { DRAG_TILT, editorRing, type EditorState } from './editorRing';
 import { useEditorState } from './useEditorState';
 
@@ -46,7 +46,6 @@ export interface ConditionBlockProps {
   /** the field atoms, left to right */
   children: ReactNode;
   selected?: boolean;
-  changed?: boolean;
   joinable?: Joinable;
   /** the moving copy while dragging */
   dragging?: boolean;
@@ -74,7 +73,6 @@ export function ConditionBlock({
   look = 'normal',
   children,
   selected = false,
-  changed = false,
   joinable = 'none',
   dragging = false,
   error,
@@ -134,11 +132,6 @@ export function ConditionBlock({
         {(look === 'copilot' || look === 'ghost') && (
           <span className="absolute -top-2 -left-2">
             <CopilotBadge />
-          </span>
-        )}
-        {changed && editor && (
-          <span className="absolute -top-1 -right-1">
-            <ChangedDot />
           </span>
         )}
         {children}

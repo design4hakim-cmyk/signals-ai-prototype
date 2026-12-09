@@ -26,12 +26,12 @@ import { ArithmeticMenu, BlockMenu, IndicatorPicker, IndicatorSettings, MenuRow,
 
 const OPTIONS = INDICATORS.map((d) => ({ id: d.id, name: d.name, short: d.short, category: d.category, fav: d.id === 'ema' || d.id === 'rsi' }));
 
-export function CanvasBlock({ cond, joinable, changed }: { cond: Condition; joinable: Joinable; changed: boolean }) {
+export function CanvasBlock({ cond, joinable }: { cond: Condition; joinable: Joinable }) {
   const set = useCanvas((s) => s.set);
   return (
     // hovering a block rings its row in the Copilot card, and the other way round
     <div className="contents" onMouseEnter={() => set({ linkedHover: cond.id })} onMouseLeave={() => set({ linkedHover: null })}>
-      {cond.custom ? <CustomBlock cond={cond} /> : <Block cond={cond} joinable={joinable} changed={changed} />}
+      {cond.custom ? <CustomBlock cond={cond} /> : <Block cond={cond} joinable={joinable} />}
     </div>
   );
 }
@@ -81,7 +81,7 @@ function CustomBlock({ cond }: { cond: Condition }) {
   );
 }
 
-function Block({ cond: real, joinable, changed }: { cond: Condition; joinable: Joinable; changed: boolean }) {
+function Block({ cond: real, joinable }: { cond: Condition; joinable: Joinable }) {
   // a change Copilot is waiting to apply shows on the block, the block itself unchanged until Apply
   const proposed = useCanvas((s) => s.pending?.changes[real.id]);
   const removing = useCanvas((s) => !!s.pending?.removals.includes(real.id));
@@ -106,7 +106,6 @@ function Block({ cond: real, joinable, changed }: { cond: Condition; joinable: J
       glow={glowing}
       pendingChange={!!proposed}
       selected={selected}
-      changed={changed}
       joinable={joinable}
       keepControls={mine === 'more'}
       onToggleSelect={() => toggleSelect(cond.id)}
